@@ -1,113 +1,153 @@
-import { useState } from 'react'
-import { Routes, Route, Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { supabase } from '../supabase'
-import Projects from './dashboard/Projects'
-import Certificates from './dashboard/Certificates'
-import Comments from './dashboard/Comments'
-import Settings from './dashboard/Settings'
-import ExperienceManager from './dashboard/ExperienceManager'
-import EducationManager from './dashboard/EducationManager'
-import { FolderGit2, Award, MessageSquare, LogOut, LayoutDashboard, Menu, Settings as SettingsIcon, Briefcase, GraduationCap } from 'lucide-react'
+import { useState } from "react";
+import {
+  Routes,
+  Route,
+  Link,
+  Navigate,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
+import { supabase } from "../supabase";
+import Projects from "./dashboard/Projects";
+import Certificates from "./dashboard/Certificates";
+import Comments from "./dashboard/Comments";
+import Settings from "./dashboard/Settings";
+import ExperienceManager from "./dashboard/ExperienceManager";
+import EducationManager from "./dashboard/EducationManager";
+import {
+  FolderGit2,
+  Award,
+  MessageSquare,
+  LogOut,
+  LayoutDashboard,
+  Menu,
+  X,
+  Settings as SettingsIcon,
+  Briefcase,
+  GraduationCap,
+  ExternalLink,
+} from "lucide-react";
 
 const NAV_ITEMS = [
-  { to: 'projects', label: 'Projects', icon: FolderGit2 },
-  { to: 'certificates', label: 'Certificates', icon: Award },
-  { to: 'comments', label: 'Comments', icon: MessageSquare },
-  { to: 'settings', label: 'General Settings', icon: SettingsIcon },
-  { to: 'experience', label: 'Experience', icon: Briefcase },
-  { to: 'education', label: 'Education', icon: GraduationCap },
-]
+  { to: "projects", label: "Projects", icon: FolderGit2 },
+  { to: "certificates", label: "Certificates", icon: Award },
+  { to: "comments", label: "Comments", icon: MessageSquare },
+  { to: "settings", label: "General settings", icon: SettingsIcon },
+  { to: "experience", label: "Experience", icon: Briefcase },
+  { to: "education", label: "Education", icon: GraduationCap },
+];
 
 export default function Dashboard() {
-  const location = useLocation()
-  const navigate = useNavigate()
-  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const handleLogout = async () => {
-    await supabase.auth.signOut()
-    navigate('/login')
-  }
+    await supabase.auth.signOut();
+    navigate("/login");
+  };
 
   const SidebarContent = () => (
-    <div className="flex flex-col h-full p-5 gap-6">
-      {/* Logo */}
-      <div className="flex items-center gap-3 px-1 shrink-0">
-        <div className="relative">
-          <div className="absolute -inset-0.5 bg-gradient-to-r from-[#6366f1] to-[#a855f7] rounded-xl blur opacity-50" />
-          <div className="relative w-9 h-9 bg-[#030014] rounded-xl border border-white/15 flex items-center justify-center">
-            <LayoutDashboard className="w-4 h-4 text-indigo-400" />
+    <div className="flex flex-col h-full p-4 gap-6">
+      {/* Brand header */}
+      <div className="flex items-center justify-between gap-2 px-2 pt-1 shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-[#0F172A] border border-[#475569]/60 flex items-center justify-center shrink-0">
+            <LayoutDashboard className="w-4 h-4 text-[#BAE6FD]" strokeWidth={1.5} />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-[#F8FAFC] truncate">Portfolio CMS</p>
+            <p className="font-mono text-[11px] text-[#64748B] truncate">Admin panel</p>
           </div>
         </div>
-        <div>
-          <p className="text-sm font-semibold text-white">Dashboard</p>
-          <p className="text-xs text-gray-500">Admin Panel</p>
-        </div>
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(false)}
+          aria-label="Close sidebar"
+          className="lg:hidden p-1.5 rounded-lg text-[#94A3B8] hover:text-[#F8FAFC]"
+        >
+          <X className="w-4 h-4" strokeWidth={1.5} />
+        </button>
       </div>
 
-      {/* Badge */}
-      <div className="shrink-0 px-3 py-2 rounded-full bg-indigo-500/10 border border-indigo-500/20 flex items-center gap-2">
-        <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse" />
-        <span className="text-indigo-300 text-xs font-medium">Portfolio Manager</span>
-      </div>
-
-      {/* Nav */}
-      <nav className="flex flex-col gap-1 flex-1 min-h-0">
-        <p className="text-[10px] text-gray-600 uppercase tracking-widest px-3 mb-2 shrink-0">Menu</p>
+      {/* Navigation */}
+      <nav className="flex flex-col gap-1 flex-1 min-h-0" aria-label="Dashboard menu">
+        <p className="text-xs font-medium text-[#64748B] px-2.5 mb-1.5 shrink-0">
+          Workspace
+        </p>
         {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
-          const active = location.pathname.includes(to)
+          const active = location.pathname.includes(to);
           return (
             <Link
               key={to}
               to={to}
               onClick={() => setSidebarOpen(false)}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 text-sm font-medium shrink-0 ${
+              className={`flex items-center gap-2.5 h-9 px-2.5 rounded-lg text-sm font-medium transition-colors duration-150 shrink-0 ${
                 active
-                  ? 'bg-gradient-to-r from-indigo-500/20 to-purple-500/15 border border-indigo-500/30 text-white'
-                  : 'text-gray-400 hover:text-gray-200 hover:bg-white/5 border border-transparent'
+                  ? "bg-[#0F172A] border border-[#475569]/60 text-[#F8FAFC]"
+                  : "text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#0F172A]/50 border border-transparent"
               }`}
             >
-              <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-indigo-400' : ''}`} />
-              {label}
-              {active && <span className="ml-auto w-1.5 h-1.5 rounded-full bg-indigo-400" />}
+              <Icon
+                className={`w-4 h-4 shrink-0 ${
+                  active ? "text-[#BAE6FD]" : "text-[#64748B]"
+                }`}
+                strokeWidth={1.5}
+              />
+              <span className="truncate">{label}</span>
+              {active && (
+                <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[#2563EB] shrink-0" />
+              )}
             </Link>
-          )
+          );
         })}
       </nav>
 
-      {/* Logout */}
-      <button
-        onClick={handleLogout}
-        className="shrink-0 flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500 hover:text-red-400 hover:bg-red-500/5 border border-transparent hover:border-red-500/15 transition-all duration-200 text-sm"
-      >
-        <LogOut className="w-4 h-4 shrink-0" />
-        Sign Out
-      </button>
+      {/* Footer actions */}
+      <div className="pt-3 border-t border-[#475569]/40 space-y-1 shrink-0">
+        <Link
+          to="/"
+          className="flex items-center gap-2.5 h-9 px-2.5 rounded-lg text-sm text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#0F172A]/50 transition-colors duration-150"
+        >
+          <ExternalLink className="w-4 h-4 text-[#64748B] shrink-0" strokeWidth={1.5} />
+          <span>View public site</span>
+        </Link>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="w-full flex items-center gap-2.5 h-9 px-2.5 rounded-lg text-sm text-[#94A3B8] hover:text-red-300 hover:bg-red-500/10 transition-colors duration-150"
+        >
+          <LogOut className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+          <span>Sign out</span>
+        </button>
+      </div>
     </div>
-  )
+  );
 
   return (
-    // Kunci: TIDAK pakai overflow-hidden di sini supaya scrollbar main bisa diklik
-    <div className="flex text-white" style={{ height: '100dvh' }}>
-      {/* Mobile overlay */}
+    <div
+      className="relative z-10 flex bg-[#0F172A] text-[#F8FAFC]"
+      style={{ height: "100dvh" }}
+    >
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-20 bg-black/60 lg:hidden"
+          className="fixed inset-0 z-20 bg-[#0F172A]/75 backdrop-blur-sm lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
-      {/* Sidebar - desktop: sticky, tinggi 100dvh */}
+      {/* Desktop sidebar */}
       <aside
-        className="hidden lg:flex w-60 shrink-0 flex-col border-r border-white/8 bg-white/3 backdrop-blur-xl"
-        style={{ height: '100dvh', position: 'sticky', top: 0 }}
+        className="hidden lg:flex w-64 shrink-0 flex-col border-r border-[#475569]/40 bg-[#1E293B]"
+        style={{ height: "100dvh", position: "sticky", top: 0 }}
       >
         <SidebarContent />
       </aside>
 
-      {/* Sidebar - mobile drawer */}
+      {/* Mobile drawer */}
       <aside
-        className={`fixed inset-y-0 left-0 z-30 w-60 flex flex-col border-r border-white/8 bg-[#0a0a1a] backdrop-blur-xl transition-transform duration-300 lg:hidden ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed inset-y-0 left-0 z-30 w-64 flex flex-col border-r border-[#475569]/40 bg-[#1E293B] transition-transform duration-200 lg:hidden ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <SidebarContent />
@@ -115,30 +155,32 @@ export default function Dashboard() {
 
       {/* Main area */}
       <div className="flex-1 flex flex-col min-w-0 min-h-0">
-        {/* Mobile topbar */}
-        <div className="lg:hidden flex items-center gap-3 px-4 py-3 border-b border-white/8 bg-white/3 backdrop-blur-xl shrink-0">
+        <div className="lg:hidden flex items-center gap-3 px-4 h-14 border-b border-[#475569]/40 bg-[#1E293B] shrink-0">
           <button
+            type="button"
             onClick={() => setSidebarOpen(true)}
-            className="p-2 rounded-lg border border-white/10 text-gray-400 hover:text-white transition-colors"
+            aria-label="Open menu"
+            className="p-2 rounded-lg border border-[#475569]/60 text-[#CBD5E1] hover:text-[#F8FAFC] transition-colors duration-150"
           >
-            <Menu className="w-4 h-4" />
+            <Menu className="w-4 h-4" strokeWidth={1.5} />
           </button>
-          <span className="text-sm font-medium text-white">Dashboard</span>
+          <span className="text-sm font-medium text-[#F8FAFC]">Portfolio CMS</span>
         </div>
 
-        {/* Hanya main yang overflow-y-auto — scrollbar bisa diklik normal */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <Routes>
-            <Route index element={<Navigate to="projects" replace />} />
-            <Route path="projects" element={<Projects />} />
-            <Route path="certificates" element={<Certificates />} />
-            <Route path="comments" element={<Comments />} />
-            <Route path="settings" element={<Settings />} />
-            <Route path="experience" element={<ExperienceManager />} />
-            <Route path="education" element={<EducationManager />} />
-          </Routes>
+        <main className="flex-1 overflow-y-auto p-6 lg:p-8">
+          <div className="max-w-6xl mx-auto">
+            <Routes>
+              <Route index element={<Navigate to="projects" replace />} />
+              <Route path="projects" element={<Projects />} />
+              <Route path="certificates" element={<Certificates />} />
+              <Route path="comments" element={<Comments />} />
+              <Route path="settings" element={<Settings />} />
+              <Route path="experience" element={<ExperienceManager />} />
+              <Route path="education" element={<EducationManager />} />
+            </Routes>
+          </div>
         </main>
       </div>
     </div>
-  )
+  );
 }

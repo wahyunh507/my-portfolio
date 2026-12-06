@@ -1,131 +1,50 @@
-import React, { useState, useEffect, useCallback, memo, useMemo } from "react"
-import { Helmet } from "react-helmet-async"
-import { Github, Linkedin, Mail, ExternalLink, Sparkles } from "lucide-react"
-import AOS from 'aos'
-import 'aos/dist/aos.css'
-import { usePortfolioSettings, parseSubtitleWords } from "../hooks/usePortfolioSettings"
-import SettingsSkeleton from "../components/SettingsSkeleton"
+import { useState, useEffect, useCallback, memo, useMemo } from "react";
+import { Helmet } from "react-helmet-async";
+import { Github, Linkedin, Mail, ArrowRight } from "lucide-react";
+import { usePortfolioSettings, parseSubtitleWords } from "../hooks/usePortfolioSettings";
+import SettingsSkeleton from "../components/SettingsSkeleton";
+import CyberHeroIllustration from "../components/CyberHeroIllustration";
 
-const StatusBadge = memo(() => (
-  <div className="inline-block animate-float lg:mx-0" data-aos="zoom-in" data-aos-delay="400">
-    <div className="relative group">
-      <div className="absolute -inset-0.5 bg-gradient-to-r from-[#6366f1] to-[#a855f7] rounded-full blur opacity-30 group-hover:opacity-50 transition duration-1000"></div>
-      <div className="relative px-3 sm:px-4 py-2 rounded-full bg-black/40 backdrop-blur-xl border border-white/10">
-        <span className="bg-gradient-to-r from-[#6366f1] to-[#a855f7] text-transparent bg-clip-text sm:text-sm text-[0.7rem] font-medium flex items-center">
-          <Sparkles className="sm:w-4 sm:h-4 w-3 h-3 mr-2 text-blue-400" />
-          Ready to Innovate
-        </span>
-      </div>
-    </div>
-  </div>
-));
+const TYPING_SPEED = 75;
+const ERASING_SPEED = 40;
+const PAUSE_DURATION = 2200;
 
-const MainTitle = memo(({ title, loading }) => {
-  const words = (title || 'Wahyu Nur Hidayat').split(' ');
-  const line1 = words.slice(0, Math.ceil(words.length / 2)).join(' ');
-  const line2 = words.slice(Math.ceil(words.length / 2)).join(' ') || line1;
-
-  if (loading) {
-    return <SettingsSkeleton lines={2} className="max-w-md" />;
-  }
-
-  return (
-    <div className="space-y-2" data-aos="fade-up" data-aos-delay="600">
-      <h1 className="text-5xl sm:text-6xl md:text-6xl lg:text-6xl xl:text-7xl font-bold tracking-tight">
-        <span className="relative inline-block">
-          <span className="absolute -inset-2 bg-gradient-to-r from-[#6366f1] to-[#a855f7] blur-2xl opacity-20"></span>
-          <span className="relative bg-gradient-to-r from-white via-blue-100 to-purple-200 bg-clip-text text-transparent">
-            {line1}
-          </span>
-        </span>
-        {line2 !== line1 && (
-          <>
-            <br />
-            <span className="relative inline-block mt-2">
-              <span className="absolute -inset-2 bg-gradient-to-r from-[#6366f1] to-[#a855f7] blur-2xl opacity-20"></span>
-              <span className="relative bg-gradient-to-r from-[#6366f1] to-[#a855f7] bg-clip-text text-transparent">
-                {line2}
-              </span>
-            </span>
-          </>
-        )}
-      </h1>
-    </div>
-  );
-});
-
-const TechStack = memo(({ tech }) => (
-  <div className="px-4 py-2 hidden sm:block rounded-full bg-white/5 backdrop-blur-sm border border-white/10 text-sm text-gray-300 hover:bg-white/10 transition-colors">
-    {tech}
-  </div>
-));
-
-const CTAButton = memo(({ href, text, icon: Icon }) => (
-  <a href={href}>
-    <button className="group relative w-[160px]">
-      <div className="absolute -inset-0.5 bg-gradient-to-r from-[#4f52c9] to-[#8644c5] rounded-xl opacity-50 blur-md group-hover:opacity-90 transition-all duration-700"></div>
-      <div className="relative h-11 bg-[#030014] backdrop-blur-xl rounded-lg border border-white/10 leading-none overflow-hidden">
-        <div className="absolute inset-0 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500 bg-gradient-to-r from-[#4f52c9]/20 to-[#8644c5]/20"></div>
-        <span className="absolute inset-0 flex items-center justify-center gap-2 text-sm group-hover:gap-3 transition-all duration-300">
-          <span className="bg-gradient-to-r from-gray-200 to-white bg-clip-text text-transparent font-medium z-10">
-            {text}
-          </span>
-          <Icon className={`w-4 h-4 text-gray-200 ${text === 'Contact' ? 'group-hover:translate-x-1' : 'group-hover:rotate-45'} transform transition-all duration-300 z-10`} />
-        </span>
-      </div>
-    </button>
-  </a>
-));
-
-const SocialLink = memo(({ icon: Icon, link, label }) => (
-  <a href={link} target="_blank" rel="noopener noreferrer" aria-label={label}>
-    <button className="group relative p-3" aria-label={label}>
-      <div className="absolute inset-0 bg-gradient-to-r from-[#6366f1] to-[#a855f7] rounded-xl blur opacity-20 group-hover:opacity-40 transition duration-300"></div>
-      <div className="relative rounded-xl bg-black/50 backdrop-blur-xl p-2 flex items-center justify-center border border-white/10 group-hover:border-white/20 transition-all duration-300">
-        <Icon className="w-5 h-5 text-gray-400 group-hover:text-white transition-colors" />
-      </div>
-    </button>
-  </a>
-));
-
-const TYPING_SPEED = 100;
-const ERASING_SPEED = 50;
-const PAUSE_DURATION = 2000;
+function extractLeadSentence(text) {
+  if (!text) return "";
+  const sentences = text.split(/(?<=[.!?])\s+/).filter(Boolean);
+  if (sentences.length <= 2) return text;
+  const firstTwo = `${sentences[0]} ${sentences[1]}`;
+  return firstTwo.length <= 260 ? firstTwo : sentences[0];
+}
 
 const Home = () => {
   const { settings, loading } = usePortfolioSettings();
-  const words = useMemo(() => parseSubtitleWords(settings.hero_subtitle), [settings.hero_subtitle]);
+  const words = useMemo(
+    () => parseSubtitleWords(settings.hero_subtitle),
+    [settings.hero_subtitle]
+  );
   const techStack = useMemo(
-    () => (settings.skills_json || []).slice(0, 4).map((s) => s.language),
+    () => (settings.skills_json || []).slice(0, 5).map((s) => s.language).filter(Boolean),
     [settings.skills_json]
   );
   const socialLinks = useMemo(() => {
     const links = [];
-    if (settings.github_url) links.push({ icon: Github, link: settings.github_url, label: "GitHub Profile" });
-    if (settings.linkedin_url) links.push({ icon: Linkedin, link: settings.linkedin_url, label: "LinkedIn Profile" });
+    if (settings.linkedin_url) {
+      links.push({ icon: Linkedin, link: settings.linkedin_url, label: "LinkedIn profile" });
+    }
+    if (settings.github_url) {
+      links.push({ icon: Github, link: settings.github_url, label: "GitHub profile" });
+    }
+    if (settings.email) {
+      links.push({ icon: Mail, link: `mailto:${settings.email}`, label: "Send email" });
+    }
     return links;
-  }, [settings.github_url, settings.linkedin_url]);
+  }, [settings.github_url, settings.linkedin_url, settings.email]);
 
-  const [text, setText] = useState("")
-  const [isTyping, setIsTyping] = useState(true)
-  const [wordIndex, setWordIndex] = useState(0)
-  const [charIndex, setCharIndex] = useState(0)
-  const [isLoaded, setIsLoaded] = useState(false)
-  const [isHovering, setIsHovering] = useState(false)
-
-  useEffect(() => {
-    const initAOS = () => {
-      AOS.init({ once: true, offset: 10 });
-    };
-    initAOS();
-    window.addEventListener('resize', initAOS);
-    return () => window.removeEventListener('resize', initAOS);
-  }, []);
-
-  useEffect(() => {
-    setIsLoaded(true);
-    return () => setIsLoaded(false);
-  }, []);
+  const [text, setText] = useState("");
+  const [isTyping, setIsTyping] = useState(true);
+  const [wordIndex, setWordIndex] = useState(0);
+  const [charIndex, setCharIndex] = useState(0);
 
   useEffect(() => {
     setText("");
@@ -135,127 +54,170 @@ const Home = () => {
   }, [settings.hero_subtitle]);
 
   const handleTyping = useCallback(() => {
-    const currentWords = words.length ? words : ["Full-stack Developer"];
+    const currentWords = words.length ? words : ["AI Product & Project Manager"];
+    const activeWord = currentWords[wordIndex] || currentWords[0];
     if (isTyping) {
-      if (charIndex < currentWords[wordIndex].length) {
-        setText(prev => prev + currentWords[wordIndex][charIndex]);
-        setCharIndex(prev => prev + 1);
+      if (charIndex < activeWord.length) {
+        setText((prev) => prev + activeWord[charIndex]);
+        setCharIndex((prev) => prev + 1);
       } else {
         setTimeout(() => setIsTyping(false), PAUSE_DURATION);
       }
+    } else if (charIndex > 0) {
+      setText((prev) => prev.slice(0, -1));
+      setCharIndex((prev) => prev - 1);
     } else {
-      if (charIndex > 0) {
-        setText(prev => prev.slice(0, -1));
-        setCharIndex(prev => prev - 1);
-      } else {
-        setWordIndex(prev => (prev + 1) % currentWords.length);
-        setIsTyping(true);
-      }
+      setWordIndex((prev) => (prev + 1) % currentWords.length);
+      setIsTyping(true);
     }
   }, [charIndex, isTyping, wordIndex, words]);
 
   useEffect(() => {
     const timeout = setTimeout(handleTyping, isTyping ? TYPING_SPEED : ERASING_SPEED);
     return () => clearTimeout(timeout);
-  }, [handleTyping]);
+  }, [handleTyping, isTyping]);
 
   const sameAs = [settings.github_url, settings.linkedin_url].filter(Boolean);
+  const leadSummary = useMemo(() => extractLeadSentence(settings.about_text), [settings.about_text]);
 
   return (
     <>
       <Helmet>
-        <title>{settings.hero_title} — {settings.hero_subtitle.split('|')[0].trim()}</title>
+        <title>
+          {settings.hero_title} — {settings.hero_subtitle.split("|")[0].trim()}
+        </title>
         <meta name="description" content={settings.about_text.slice(0, 160)} />
         <meta name="robots" content="index, follow" />
         <meta property="og:title" content={`${settings.hero_title} — Portfolio`} />
         <meta property="og:description" content={settings.about_text.slice(0, 160)} />
         <meta property="og:type" content="website" />
-        <script type="application/ld+json">{JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "Person",
-          "name": settings.hero_title,
-          "jobTitle": settings.hero_subtitle.split('|')[0].trim(),
-          ...(sameAs.length ? { sameAs } : {}),
-        })}</script>
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Person",
+            name: settings.hero_title,
+            jobTitle: settings.hero_subtitle.split("|")[0].trim(),
+            ...(sameAs.length ? { sameAs } : {}),
+          })}
+        </script>
       </Helmet>
 
-      <div className="min-h-screen bg-[#030014] overflow-hidden px-[5%] sm:px-[5%] lg:px-[10%]" id="Home">
-        <div className={`relative z-10 transition-all duration-1000 ${isLoaded ? "opacity-100" : "opacity-0"}`}>
-          <div className="container mx-auto min-h-screen">
-            <div className="flex flex-col lg:flex-row items-center justify-center h-screen md:justify-between gap-0 sm:gap-12 lg:gap-20">
-              <div className="w-full lg:w-1/2 space-y-6 sm:space-y-8 text-left lg:text-left order-1 lg:order-1 lg:mt-0"
-                data-aos="fade-right" data-aos-delay="200">
-                <div className="space-y-4 sm:space-y-6">
-                  <StatusBadge />
-                  <MainTitle title={settings.hero_title} loading={loading} />
+      <section
+        id="Home"
+        className="relative z-10 min-h-screen flex items-center pt-24 pb-16 lg:pt-28 lg:pb-24"
+      >
+        <div className="max-w-6xl w-full mx-auto px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-12 items-center">
+            {/* Left content column */}
+            <div className="lg:col-span-6 space-y-6">
+              <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-[#1E293B] border border-[#475569]/50 text-xs text-[#BAE6FD] font-mono">
+                <span className="w-2 h-2 rounded-full bg-[#0D9488]" aria-hidden="true" />
+                <span>MEng Student at PENS · Founder, Funa.id</span>
+              </div>
 
-                  <div className="h-8 flex items-center" data-aos="fade-up" data-aos-delay="800">
-                    {loading ? (
-                      <div className="h-6 w-48 bg-white/10 animate-pulse rounded-lg" />
-                    ) : (
-                      <>
-                        <span className="text-xl md:text-2xl bg-gradient-to-r from-gray-100 to-gray-300 bg-clip-text text-transparent font-light">
-                          {text}
-                        </span>
-                        <span className="w-[3px] h-6 bg-gradient-to-t from-[#6366f1] to-[#a855f7] ml-1 animate-blink"></span>
-                      </>
-                    )}
-                  </div>
+              {loading ? (
+                <SettingsSkeleton lines={2} className="max-w-md" />
+              ) : (
+                <h1 className="text-4xl sm:text-5xl lg:text-[52px] font-semibold tracking-tight leading-[1.08] text-[#F8FAFC]">
+                  {settings.hero_title}
+                </h1>
+              )}
 
-                  <p className="text-base md:text-lg text-gray-400 max-w-xl leading-relaxed font-light"
-                    data-aos="fade-up" data-aos-delay="1000">
-                    {loading ? <SettingsSkeleton lines={2} /> : settings.about_text.slice(0, 120) + (settings.about_text.length > 120 ? '...' : '')}
+              <div className="min-h-[32px] flex items-center">
+                {loading ? (
+                  <div className="h-6 w-64 bg-[#1E293B] rounded-md" />
+                ) : (
+                  <p className="text-lg sm:text-xl font-medium text-[#BAE6FD]">
+                    <span>{text}</span>
+                    <span
+                      className="inline-block w-0.5 h-5 bg-[#2563EB] ml-1 align-middle animate-caret"
+                      aria-hidden="true"
+                    />
                   </p>
-
-                  <div className="flex flex-wrap gap-3 justify-start" data-aos="fade-up" data-aos-delay="1200">
-                    {loading
-                      ? Array.from({ length: 4 }).map((_, i) => (
-                          <div key={i} className="h-8 w-20 bg-white/10 animate-pulse rounded-full hidden sm:block" />
-                        ))
-                      : techStack.map((tech, index) => (
-                          <TechStack key={index} tech={tech} />
-                        ))}
-                  </div>
-
-                  <div className="flex flex-row gap-3 w-full justify-start" data-aos="fade-up" data-aos-delay="1400">
-                    <CTAButton href="#Portofolio" text="Projects" icon={ExternalLink} />
-                    <CTAButton href="#Contact" text="Contact" icon={Mail} />
-                  </div>
-
-                  {socialLinks.length > 0 && (
-                    <div className="hidden sm:flex gap-4 justify-start" data-aos="fade-up" data-aos-delay="1600">
-                      {socialLinks.map((social, index) => (
-                        <SocialLink key={index} {...social} />
-                      ))}
-                    </div>
-                  )}
-                </div>
+                )}
               </div>
 
-              <div className="w-full py-0 md:py-[10%] sm:py-0 lg:w-1/2 h-[260px] sm:h-[400px] lg:h-[600px] xl:h-[750px] relative flex items-center justify-center order-2 lg:order-2 mt-5 sm:mt-0"
-                onMouseEnter={() => setIsHovering(true)}
-                onMouseLeave={() => setIsHovering(false)}
-                data-aos="fade-left" data-aos-delay="600">
-                <div className="relative w-full opacity-90">
-                  <div className={`absolute inset-0 bg-gradient-to-r from-[#6366f1]/10 to-[#a855f7]/10 rounded-3xl blur-3xl transition-all duration-700 ease-in-out ${
-                    isHovering ? "opacity-50 scale-105" : "opacity-20 scale-100"
-                  }`} />
-                  <div className={`relative lg:left-12 z-10 w-full opacity-90 transform transition-transform duration-500 ${
-                    isHovering ? "scale-105" : "scale-100"
-                  }`}>
-                    <img src="Animation1.gif" alt="Developer Animation"
-                      className={`w-full h-full object-contain transition-all duration-500 ${
-                        isHovering
-                          ? "scale-[95%] sm:scale-[90%] md:scale-[90%] lg:scale-[90%] rotate-2"
-                          : "scale-[90%] sm:scale-[80%] md:scale-[80%] lg:scale-[80%]"
-                      }`} />
-                  </div>
-                </div>
+              <div className="text-base text-[#CBD5E1] leading-relaxed max-w-xl">
+                {loading ? <SettingsSkeleton lines={3} /> : <p>{leadSummary}</p>}
               </div>
+
+              {techStack.length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {techStack.map((tech, index) => (
+                    <span
+                      key={index}
+                      className="px-3 py-1 rounded-md bg-[#1E293B] border border-[#475569]/50 font-mono text-xs text-[#CBD5E1]"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {/* Primary + secondary action only */}
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <a
+                  href="#Portofolio"
+                  className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-medium transition-colors duration-150"
+                >
+                  <span>View projects</span>
+                  <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+                </a>
+                <a
+                  href="#Contact"
+                  className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-[#1E293B] hover:bg-[#334155] border border-[#475569] text-[#F8FAFC] text-sm font-medium transition-colors duration-150"
+                >
+                  <Mail className="w-4 h-4 text-[#BAE6FD]" strokeWidth={1.5} />
+                  <span>Contact</span>
+                </a>
+              </div>
+
+              {socialLinks.length > 0 && (
+                <div className="flex items-center gap-3 pt-2">
+                  {socialLinks.map(({ icon: Icon, link, label }) => (
+                    <a
+                      key={label}
+                      href={link}
+                      target={link.startsWith("mailto:") ? undefined : "_blank"}
+                      rel={link.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+                      aria-label={label}
+                      className="w-9 h-9 rounded-lg bg-[#1E293B] border border-[#475569]/50 hover:border-[#64748B] flex items-center justify-center text-[#94A3B8] hover:text-[#F8FAFC] transition-colors duration-150"
+                    >
+                      <Icon className="w-4 h-4" strokeWidth={1.5} />
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Right visual column — preserves all 3 hero_visual_config modes */}
+            <div className="lg:col-span-6">
+              {settings.hero_visual_config?.mode === "animated_dashboard" ||
+              !settings.hero_visual_config?.mode ? (
+                <CyberHeroIllustration config={settings.hero_visual_config} />
+              ) : (
+                <div className="rounded-2xl border border-[#475569]/50 bg-[#1E293B] p-4">
+                  <img
+                    src={
+                      settings.hero_visual_config?.mode === "custom_upload" &&
+                      settings.hero_illustration_url
+                        ? settings.hero_illustration_url
+                        : "/Animation1.gif"
+                    }
+                    alt={
+                      settings.hero_visual_config?.mode === "custom_upload" &&
+                      settings.hero_illustration_url
+                        ? "Hero system illustration"
+                        : "Engineering workflow visual"
+                    }
+                    className="w-full h-auto object-contain rounded-xl"
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>
-      </div>
+      </section>
     </>
   );
 };

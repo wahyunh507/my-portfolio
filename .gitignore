@@ -26,3 +26,5 @@ dist/
 *.sln
 *.sw?
 *.env
+.env
+scripts/linkedin-sync/

@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import React, { useState, lazy, Suspense } from "react";
+import { lazy, Suspense } from "react";
 import { HelmetProvider } from "react-helmet-async";
 import "./index.css";
 import Navbar from "./components/Navbar";
@@ -7,7 +7,6 @@ import Home from "./Pages/Home";
 import About from "./Pages/About";
 import Resume from "./Pages/Resume";
 import AnimatedBackground from "./components/Background";
-import { AnimatePresence } from "framer-motion";
 import Footer from "./components/Footer";
 
 import Login from "./Pages/Login";
@@ -17,75 +16,44 @@ import ProtectedRoute from "./components/ProtectedRoute";
 const Portofolio = lazy(() => import("./Pages/Portofolio"));
 const ContactPage = lazy(() => import("./Pages/Contact"));
 const ProjectDetails = lazy(() => import("./components/ProjectDetail"));
-const WelcomeScreen = lazy(() => import("./Pages/WelcomeScreen"));
 const NotFoundPage = lazy(() => import("./Pages/404"));
 
-const LandingPage = ({ showWelcome, setShowWelcome }) => {
-  return (
-    <>
-      <AnimatePresence mode="wait">
-        {showWelcome && (
-          <Suspense fallback={null}>
-            <WelcomeScreen onLoadingComplete={() => setShowWelcome(false)} />
-          </Suspense>
-        )}
-      </AnimatePresence>
-
-      {!showWelcome && (
-        <>
-          <Navbar />
-      
-          <Home />
-          <About />
-          <Resume />
-          <Suspense fallback={<div className="h-20" />}>
-            <Portofolio />
-            <ContactPage />
-          </Suspense>
-          <Footer />
-        </>
-      )}
-    </>
-  );
-};
+const LandingPage = () => (
+  <div className="relative min-h-screen bg-[#0F172A] text-[#F8FAFC]">
+    <Navbar />
+    <main>
+      <Home />
+      <About />
+      <Resume />
+      <Suspense fallback={<div className="h-24" />}>
+        <Portofolio />
+        <ContactPage />
+      </Suspense>
+    </main>
+    <Footer />
+  </div>
+);
 
 const ProjectPageLayout = () => (
-  <>
-    <Suspense fallback={<div className="min-h-screen" />}>
+  <div className="relative min-h-screen bg-[#0F172A] text-[#F8FAFC]">
+    <Suspense fallback={<div className="min-h-screen bg-[#0F172A]" />}>
       <ProjectDetails />
     </Suspense>
     <Footer />
-  </>
+  </div>
 );
 
 function App() {
-  const [showWelcome, setShowWelcome] = useState(true);
-
   return (
-    
     <HelmetProvider>
       <div className="pointer-events-none">
-  <AnimatedBackground />
-</div>
+        <AnimatedBackground />
+      </div>
       <BrowserRouter>
         <Routes>
-          {/* PUBLIC */}
-          <Route
-            path="/"
-            element={
-              <LandingPage
-                showWelcome={showWelcome}
-                setShowWelcome={setShowWelcome}
-              />
-            }
-          />
-
+          <Route path="/" element={<LandingPage />} />
           <Route path="/project/:slug" element={<ProjectPageLayout />} />
-
-          {/* AUTH */}
           <Route path="/login" element={<Login />} />
-
-          {/* ADMIN (PROTECTED) */}
           <Route
             path="/dashboard/*"
             element={
@@ -94,8 +62,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
-          {/* 404 */}
           <Route
             path="*"
             element={

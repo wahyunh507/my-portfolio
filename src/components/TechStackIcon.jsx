@@ -1,21 +1,40 @@
-import React from 'react';
+import { useState } from "react";
 
-const TechStackIcon = ({ TechStackIcon, Language }) => {
+const TechStackIcon = ({ TechStackIcon: iconSrc, Language }) => {
+  const [imgError, setImgError] = useState(false);
+
+  const initials = (Language || "TK")
+    .split(/[\s/&-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
+
+  const normalizedSrc =
+    iconSrc && !iconSrc.startsWith("http") && !iconSrc.startsWith("/")
+      ? `/${iconSrc}`
+      : iconSrc;
+
   return (
-    <div className="group p-6 rounded-2xl bg-slate-800/50 hover:bg-slate-700/50 transition-all duration-300 ease-in-out flex flex-col items-center justify-center gap-3 hover:scale-105 cursor-pointer shadow-lg hover:shadow-xl">
-      <div className="relative">
-        <div className="absolute -inset-1 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full opacity-0 group-hover:opacity-50 blur transition duration-300"></div>
-        <img 
-          src={TechStackIcon} 
-          alt={`${Language} icon`} 
-          className="relative h-16 w-16 md:h-20 md:w-20 transform transition-transform duration-300"
+    <div className="p-4 rounded-xl bg-[#1E293B] border border-[#475569]/50 hover:border-[#64748B] transition-colors duration-150 flex flex-col items-center justify-center gap-3 text-center">
+      {normalizedSrc && !imgError ? (
+        <img
+          src={normalizedSrc}
+          alt={`${Language} icon`}
+          onError={() => setImgError(true)}
+          className="h-10 w-10 object-contain"
+          loading="lazy"
         />
-      </div>
-      <span className="text-slate-300 font-semibold text-sm md:text-base tracking-wide group-hover:text-white transition-colors duration-300">
+      ) : (
+        <div className="h-10 w-10 rounded-lg bg-[#0F172A] border border-[#475569]/50 flex items-center justify-center font-mono text-xs font-medium text-[#BAE6FD]">
+          {initials}
+        </div>
+      )}
+      <span className="text-xs sm:text-sm font-medium text-[#CBD5E1]">
         {Language}
       </span>
     </div>
   );
 };
 
-export default TechStackIcon; 
+export default TechStackIcon;

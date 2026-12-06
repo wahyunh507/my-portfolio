@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useParams, useNavigate } from "react-router-dom";
 import {
@@ -6,112 +6,25 @@ import {
   ExternalLink,
   Github,
   Code2,
-  Star,
   ChevronRight,
   Layers,
-  Layout,
-  Globe,
-  Package,
-  Cpu,
-  Code,
+  CheckCircle2,
+  FolderGit2,
 } from "lucide-react";
 import Swal from "sweetalert2";
+import { supabase } from "../supabase";
 import { toSlug } from "../utils/slug";
 
-const TECH_ICONS = {
-  React: Globe,
-  Tailwind: Layout,
-  Express: Cpu,
-  Python: Code,
-  Javascript: Code,
-  HTML: Code,
-  CSS: Code,
-  default: Package,
-};
-
-const TechBadge = ({ tech }) => {
-  const Icon = TECH_ICONS[tech] || TECH_ICONS["default"];
-  return (
-    <div className="group relative overflow-hidden px-3 py-2 md:px-4 md:py-2.5 bg-gradient-to-r from-blue-600/10 to-purple-600/10 rounded-xl border border-blue-500/10 hover:border-blue-500/30 transition-all duration-300 cursor-default">
-      <div className="absolute inset-0 bg-gradient-to-r from-blue-500/0 to-purple-500/0 group-hover:from-blue-500/10 group-hover:to-purple-500/10 transition-all duration-500" />
-      <div className="relative flex items-center gap-1.5 md:gap-2">
-        <Icon className="w-3.5 h-3.5 md:w-4 md:h-4 text-blue-400 group-hover:text-blue-300 transition-colors" />
-        <span className="text-xs md:text-sm font-medium text-blue-300/90 group-hover:text-blue-200 transition-colors">
-          {tech}
-        </span>
-      </div>
-    </div>
-  );
-};
-
-const FeatureItem = ({ feature }) => {
-  return (
-    <li className="group flex items-start space-x-3 p-2.5 md:p-3.5 rounded-xl hover:bg-white/5 transition-all duration-300 border border-transparent hover:border-white/10">
-      <div className="relative mt-2">
-        <div className="absolute -inset-1 bg-gradient-to-r from-blue-600/20 to-purple-600/20 rounded-full blur group-hover:opacity-100 opacity-0 transition-opacity duration-300" />
-        <div className="relative w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-gradient-to-r from-blue-400 to-purple-400 group-hover:scale-125 transition-transform duration-300" />
-      </div>
-      <span className="text-sm md:text-base text-gray-300 group-hover:text-white transition-colors">
-        {feature}
-      </span>
-    </li>
-  );
-};
-
-const ProjectStats = ({ project }) => {
-  const techStackCount = project?.TechStack?.length || 0;
-  const featuresCount = project?.Features?.length || 0;
-
-  return (
-    <div className="grid grid-cols-2 gap-3 md:gap-4 p-3 md:p-4 bg-[#0a0a1a] rounded-xl overflow-hidden relative">
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 to-purple-900/20 opacity-50 blur-2xl z-0" />
-      <div className="relative z-10 flex items-center space-x-2 md:space-x-3 bg-white/5 p-2 md:p-3 rounded-lg border border-blue-500/20 transition-all duration-300 hover:scale-105 hover:border-blue-500/50 hover:shadow-lg">
-        <div className="bg-blue-500/20 p-1.5 md:p-2 rounded-full">
-          <Code2
-            className="text-blue-300 w-4 h-4 md:w-6 md:h-6"
-            strokeWidth={1.5}
-          />
-        </div>
-        <div className="flex-grow">
-          <div className="text-lg md:text-xl font-semibold text-blue-200">
-            {techStackCount}
-          </div>
-          <div className="text-[10px] md:text-xs text-gray-400">
-            Total Teknologi
-          </div>
-        </div>
-      </div>
-
-      <div className="relative z-10 flex items-center space-x-2 md:space-x-3 bg-white/5 p-2 md:p-3 rounded-lg border border-purple-500/20 transition-all duration-300 hover:scale-105 hover:border-purple-500/50 hover:shadow-lg">
-        <div className="bg-purple-500/20 p-1.5 md:p-2 rounded-full">
-          <Layers
-            className="text-purple-300 w-4 h-4 md:w-6 md:h-6"
-            strokeWidth={1.5}
-          />
-        </div>
-        <div className="flex-grow">
-          <div className="text-lg md:text-xl font-semibold text-purple-200">
-            {featuresCount}
-          </div>
-          <div className="text-[10px] md:text-xs text-gray-400">
-            Fitur Utama
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
 const handleGithubClick = (githubLink) => {
-  if (githubLink === "Private") {
+  if (!githubLink || githubLink === "Private" || githubLink === "#") {
     Swal.fire({
       icon: "info",
-      title: "Source Code Private",
-      text: "Maaf, source code untuk proyek ini bersifat privat.",
-      confirmButtonText: "Mengerti",
-      confirmButtonColor: "#3085d6",
-      background: "#030014",
-      color: "#ffffff",
+      title: "Private repository",
+      text: "The source code for this project is private.",
+      confirmButtonText: "Close",
+      confirmButtonColor: "#0284C7",
+      background: "#1E293B",
+      color: "#F8FAFC",
     });
     return false;
   }
@@ -122,35 +35,69 @@ const ProjectDetails = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const [project, setProject] = useState(null);
-  const [isImageLoaded, setIsImageLoaded] = useState(false);
+  const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    const storedProjects = JSON.parse(localStorage.getItem("projects")) || [];
-    // Cari project berdasarkan slug yang di-generate dari Title
-    const selectedProject = storedProjects.find(
-      (p) => toSlug(p.Title) === slug,
-    );
+    let cancelled = false;
 
-    if (selectedProject) {
-      const enhancedProject = {
-        ...selectedProject,
-        Features: selectedProject.Features || [],
-        TechStack: selectedProject.TechStack || [],
-        Github: selectedProject.Github || "#",
-      };
-      setProject(enhancedProject);
-    }
+    const loadProject = async () => {
+      const storedProjects = JSON.parse(localStorage.getItem("projects") || "[]");
+      let found = storedProjects.find((p) => toSlug(p.Title) === slug);
+
+      if (!found) {
+        const { data } = await supabase.from("projects").select("*");
+        if (Array.isArray(data)) {
+          localStorage.setItem("projects", JSON.stringify(data));
+          found = data.find((p) => toSlug(p.Title) === slug);
+        }
+      }
+
+      if (cancelled) return;
+      if (found) {
+        setProject({
+          ...found,
+          Features: Array.isArray(found.Features) ? found.Features : [],
+          TechStack: Array.isArray(found.TechStack) ? found.TechStack : [],
+        });
+      } else {
+        setNotFound(true);
+      }
+    };
+
+    loadProject();
+    return () => {
+      cancelled = true;
+    };
   }, [slug]);
+
+  if (notFound) {
+    return (
+      <div className="min-h-screen bg-[#0F172A] flex items-center justify-center px-6">
+        <div className="text-center space-y-4 max-w-md">
+          <h1 className="text-2xl font-semibold text-[#F8FAFC]">Project not found</h1>
+          <p className="text-sm text-[#94A3B8]">
+            This project may have been moved or removed.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-medium transition-colors duration-150"
+          >
+            <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
+            Back to portfolio
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (!project) {
     return (
-      <div className="min-h-screen bg-[#030014] flex items-center justify-center">
-        <div className="text-center space-y-6 animate-fadeIn">
-          <div className="w-16 h-16 md:w-24 md:h-24 mx-auto border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin" />
-          <h2 className="text-xl md:text-3xl font-bold text-white">
-            Loading Project...
-          </h2>
+      <div className="min-h-screen bg-[#0F172A] flex items-center justify-center px-6">
+        <div className="text-center space-y-4">
+          <div className="w-8 h-8 mx-auto border-2 border-[#475569] border-t-[#0284C7] rounded-full animate-spin" />
+          <p className="text-sm text-[#94A3B8]">Loading project details...</p>
         </div>
       </div>
     );
@@ -167,227 +114,161 @@ const ProjectDetails = () => {
           content={
             project.Description
               ? project.Description.slice(0, 155)
-              : `Project ${project.Title} oleh Wahyu Nur Hidayat — Full-stack Developer.`
+              : `${project.Title} by Wahyu Nur Hidayat`
           }
         />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href={projectUrl} />
-        <meta
-          property="og:title"
-          content={`${project.Title} — Wahyu Nur Hidayat`}
-        />
-        <meta
-          property="og:description"
-          content={project.Description?.slice(0, 155)}
-        />
-        <meta property="og:url" content={projectUrl} />
+        <meta property="og:title" content={`${project.Title} — Wahyu Nur Hidayat`} />
+        <meta property="og:description" content={project.Description?.slice(0, 155)} />
         <meta property="og:type" content="website" />
         {project.Img && <meta property="og:image" content={project.Img} />}
-        <script type="application/ld+json">{`
-          {
-            "@context": "https://schema.org",
-            "@type": "CreativeWork",
-            "name": "${project.Title}",
-            "description": "${project.Description?.replace(/"/g, '\\"')}",
-            "url": "${projectUrl}",
-            "author": {
-              "@type": "Person",
-              "name": "Wahyu Nur Hidayat",
-              "url": ""
-            }
-          }
-        `}</script>
       </Helmet>
 
-      <div className="min-h-screen bg-[#030014] px-[2%] sm:px-0 relative overflow-hidden">
-        <div className="fixed inset-0">
-          <div className="absolute -inset-[10px] opacity-20">
-            <div className="absolute top-0 -left-4 w-72 md:w-96 h-72 md:h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob" />
-            <div className="absolute top-0 -right-4 w-72 md:w-96 h-72 md:h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-2000" />
-            <div className="absolute -bottom-8 left-20 w-72 md:w-96 h-72 md:h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-4000" />
-          </div>
-          <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-[0.02]" />
-        </div>
-
-        <div className="relative">
-          <div className="max-w-7xl mx-auto px-4 md:px-6 py-8 md:py-16">
-            <div className="flex items-center space-x-2 md:space-x-4 mb-8 md:mb-12 animate-fadeIn">
-              <button
-                onClick={() => navigate(-1)}
-                className="group inline-flex items-center space-x-1.5 md:space-x-2 px-3 md:px-5 py-2 md:py-2.5 bg-white/5 backdrop-blur-xl rounded-xl text-white/90 hover:bg-white/10 transition-all duration-300 border border-white/10 hover:border-white/20 text-sm md:text-base"
-              >
-                <ArrowLeft className="w-4 h-4 md:w-5 md:h-5 group-hover:-translate-x-1 transition-transform" />
-                <span>Back</span>
-              </button>
-              <div className="flex items-center space-x-1 md:space-x-2 text-sm md:text-base text-white/50">
-                <span>Projects</span>
-                <ChevronRight className="w-3 h-3 md:w-4 md:h-4" />
-                <span className="text-white/90 truncate">{project.Title}</span>
-              </div>
+      <div className="relative z-10 min-h-screen bg-[#0F172A] py-10 md:py-16">
+        <div className="max-w-6xl mx-auto px-6">
+          {/* Breadcrumb */}
+          <div className="flex items-center gap-3 mb-10">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#1E293B] hover:bg-[#334155] border border-[#475569] text-sm font-medium text-[#F8FAFC] transition-colors duration-150"
+            >
+              <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
+              <span>Back</span>
+            </button>
+            <div className="flex items-center gap-1.5 text-sm text-[#94A3B8] min-w-0">
+              <span>Projects</span>
+              <ChevronRight className="w-4 h-4 text-[#64748B] shrink-0" strokeWidth={1.5} />
+              <span className="text-[#F8FAFC] truncate">{project.Title}</span>
             </div>
+          </div>
 
-            <div className="grid lg:grid-cols-2 gap-8 md:gap-16">
-              <div className="space-y-6 md:space-y-10 animate-slideInLeft">
-                <div className="space-y-4 md:space-y-6">
-                  <h1 className="text-3xl md:text-6xl font-bold bg-gradient-to-r from-blue-200 via-purple-200 to-pink-200 bg-clip-text text-transparent leading-tight">
-                    {project.Title}
-                  </h1>
-                  <div className="relative h-1 w-16 md:w-24">
-                    <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full animate-pulse" />
-                    <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full blur-sm" />
-                  </div>
-                </div>
-
-                <div className="prose prose-invert max-w-none">
-                  <p className="text-base md:text-lg text-gray-300/90 leading-relaxed">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            {/* Left details */}
+            <div className="lg:col-span-6 space-y-8">
+              <div>
+                <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#F8FAFC] leading-tight">
+                  {project.Title}
+                </h1>
+                {project.Description && (
+                  <p className="mt-4 text-base text-[#CBD5E1] leading-relaxed">
                     {project.Description}
                   </p>
+                )}
+              </div>
+
+              {/* Compact metric pair */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="rounded-xl bg-[#1E293B] border border-[#475569]/50 p-4">
+                  <div className="flex items-center gap-2 text-xs text-[#94A3B8]">
+                    <Code2 className="w-4 h-4 text-[#BAE6FD]" strokeWidth={1.5} />
+                    <span>Technologies</span>
+                  </div>
+                  <p className="mt-2 font-mono tabular-nums text-2xl font-medium text-[#F8FAFC]">
+                    {project.TechStack.length}
+                  </p>
                 </div>
+                <div className="rounded-xl bg-[#1E293B] border border-[#475569]/50 p-4">
+                  <div className="flex items-center gap-2 text-xs text-[#94A3B8]">
+                    <Layers className="w-4 h-4 text-[#BAE6FD]" strokeWidth={1.5} />
+                    <span>Key features</span>
+                  </div>
+                  <p className="mt-2 font-mono tabular-nums text-2xl font-medium text-[#F8FAFC]">
+                    {project.Features.length}
+                  </p>
+                </div>
+              </div>
 
-                <ProjectStats project={project} />
-
-                <div className="flex flex-wrap gap-3 md:gap-4">
+              {/* Actions */}
+              <div className="flex flex-wrap gap-3">
+                {project.Link && (
                   <a
                     href={project.Link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group relative inline-flex items-center space-x-1.5 md:space-x-2 px-4 md:px-8 py-2.5 md:py-4 bg-gradient-to-r from-blue-600/10 to-purple-600/10 hover:from-blue-600/20 hover:to-purple-600/20 text-blue-300 rounded-xl transition-all duration-300 border border-blue-500/20 hover:border-blue-500/40 backdrop-blur-xl overflow-hidden text-sm md:text-base"
+                    className="inline-flex items-center gap-2 h-11 px-5 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-medium transition-colors duration-150"
                   >
-                    <div className="absolute inset-0 translate-y-[100%] bg-gradient-to-r from-blue-600/10 to-purple-600/10 transition-transform duration-300 group-hover:translate-y-[0%]" />
-                    <ExternalLink className="relative w-4 h-4 md:w-5 md:h-5 group-hover:rotate-12 transition-transform" />
-                    <span className="relative font-medium">Live Demo</span>
+                    <ExternalLink className="w-4 h-4" strokeWidth={1.5} />
+                    <span>Live demo</span>
                   </a>
+                )}
 
+                {project.Github && (
                   <a
-                    href={project.Github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group relative inline-flex items-center space-x-1.5 md:space-x-2 px-4 md:px-8 py-2.5 md:py-4 bg-gradient-to-r from-purple-600/10 to-pink-600/10 hover:from-purple-600/20 hover:to-pink-600/20 text-purple-300 rounded-xl transition-all duration-300 border border-purple-500/20 hover:border-purple-500/40 backdrop-blur-xl overflow-hidden text-sm md:text-base"
-                    onClick={(e) =>
-                      !handleGithubClick(project.Github) && e.preventDefault()
-                    }
+                    href={project.Github === "Private" ? "#" : project.Github}
+                    target={project.Github === "Private" ? undefined : "_blank"}
+                    rel={project.Github === "Private" ? undefined : "noopener noreferrer"}
+                    onClick={(e) => {
+                      if (!handleGithubClick(project.Github)) e.preventDefault();
+                    }}
+                    className="inline-flex items-center gap-2 h-11 px-5 rounded-lg bg-[#1E293B] hover:bg-[#334155] border border-[#475569] text-[#F8FAFC] text-sm font-medium transition-colors duration-150"
                   >
-                    <div className="absolute inset-0 translate-y-[100%] bg-gradient-to-r from-purple-600/10 to-pink-600/10 transition-transform duration-300 group-hover:translate-y-[0%]" />
-                    <Github className="relative w-4 h-4 md:w-5 md:h-5 group-hover:rotate-12 transition-transform" />
-                    <span className="relative font-medium">Github</span>
+                    <Github className="w-4 h-4 text-[#BAE6FD]" strokeWidth={1.5} />
+                    <span>Source code</span>
                   </a>
-                </div>
-
-                <div className="space-y-4 md:space-y-6">
-                  <h3 className="text-lg md:text-xl font-semibold text-white/90 mt-[3rem] md:mt-0 flex items-center gap-2 md:gap-3">
-                    <Code2 className="w-4 h-4 md:w-5 md:h-5 text-blue-400" />
-                    Technologies Used
-                  </h3>
-                  {project.TechStack.length > 0 ? (
-                    <div className="flex flex-wrap gap-2 md:gap-3">
-                      {project.TechStack.map((tech, index) => (
-                        <TechBadge key={index} tech={tech} />
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-sm md:text-base text-gray-400 opacity-50">
-                      No technologies added.
-                    </p>
-                  )}
-                </div>
+                )}
               </div>
 
-              <div className="space-y-6 md:space-y-10 animate-slideInRight">
-                <div className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl group">
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#030014] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              {/* Tech stack */}
+              <div className="space-y-3">
+                <h2 className="text-base font-medium text-[#F8FAFC]">
+                  Technologies used
+                </h2>
+                {project.TechStack.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {project.TechStack.map((tech, idx) => (
+                      <span
+                        key={idx}
+                        className="px-3 py-1.5 rounded-md bg-[#1E293B] border border-[#475569]/50 font-mono text-xs text-[#CBD5E1]"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm text-[#64748B]">No technologies listed.</p>
+                )}
+              </div>
+            </div>
+
+            {/* Right preview + key features */}
+            <div className="lg:col-span-6 space-y-6">
+              <div className="rounded-xl overflow-hidden bg-[#1E293B] border border-[#475569]/50">
+                {project.Img ? (
                   <img
                     src={project.Img}
                     alt={project.Title}
-                    className="w-full object-cover transform transition-transform duration-700 will-change-transform group-hover:scale-105"
-                    onLoad={() => setIsImageLoaded(true)}
+                    className="w-full h-auto object-cover"
                   />
-                  <div className="absolute inset-0 border-2 border-white/0 group-hover:border-white/10 transition-colors duration-300 rounded-2xl" />
-                </div>
+                ) : (
+                  <div className="aspect-[16/9] flex items-center justify-center text-[#64748B]">
+                    <FolderGit2 className="w-10 h-10" strokeWidth={1.5} />
+                  </div>
+                )}
+              </div>
 
-                <div className="bg-white/[0.02] backdrop-blur-xl rounded-2xl p-8 border border-white/10 space-y-6 hover:border-white/20 transition-colors duration-300 group">
-                  <h3 className="text-xl font-semibold text-white/90 flex items-center gap-3">
-                    <Star className="w-5 h-5 text-yellow-400 group-hover:rotate-[20deg] transition-transform duration-300" />
-                    Key Features
-                  </h3>
-                  {project.Features.length > 0 ? (
-                    <ul className="list-none space-y-2">
-                      {project.Features.map((feature, index) => (
-                        <FeatureItem key={index} feature={feature} />
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-gray-400 opacity-50">
-                      No features added.
-                    </p>
-                  )}
-                </div>
+              <div className="rounded-xl bg-[#1E293B] border border-[#475569]/50 p-6 space-y-4">
+                <h2 className="text-base font-medium text-[#F8FAFC]">Key features</h2>
+                {project.Features.length > 0 ? (
+                  <ul className="space-y-3">
+                    {project.Features.map((feature, index) => (
+                      <li key={index} className="flex items-start gap-3 text-sm text-[#CBD5E1]">
+                        <CheckCircle2
+                          className="w-4 h-4 text-[#0D9488] shrink-0 mt-0.5"
+                          strokeWidth={1.5}
+                        />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-[#64748B]">No features listed.</p>
+                )}
               </div>
             </div>
           </div>
         </div>
-
-        <style jsx>{`
-          @keyframes blob {
-            0% {
-              transform: translate(0px, 0px) scale(1);
-            }
-            33% {
-              transform: translate(30px, -50px) scale(1.1);
-            }
-            66% {
-              transform: translate(-20px, 20px) scale(0.9);
-            }
-            100% {
-              transform: translate(0px, 0px) scale(1);
-            }
-          }
-          .animate-blob {
-            animation: blob 10s infinite;
-          }
-          .animation-delay-2000 {
-            animation-delay: 2s;
-          }
-          .animation-delay-4000 {
-            animation-delay: 4s;
-          }
-          .animate-fadeIn {
-            animation: fadeIn 0.7s ease-out;
-          }
-          .animate-slideInLeft {
-            animation: slideInLeft 0.7s ease-out;
-          }
-          .animate-slideInRight {
-            animation: slideInRight 0.7s ease-out;
-          }
-          @keyframes fadeIn {
-            from {
-              opacity: 0;
-            }
-            to {
-              opacity: 1;
-            }
-          }
-          @keyframes slideInLeft {
-            from {
-              opacity: 0;
-              transform: translateX(-30px);
-            }
-            to {
-              opacity: 1;
-              transform: translateX(0);
-            }
-          }
-          @keyframes slideInRight {
-            from {
-              opacity: 0;
-              transform: translateX(30px);
-            }
-            to {
-              opacity: 1;
-              transform: translateX(0);
-            }
-          }
-        `}</style>
       </div>
     </>
   );

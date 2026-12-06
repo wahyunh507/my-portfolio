@@ -15,11 +15,10 @@ import {
 const PAGE_SIZE = 10;
 
 const Card = ({ children, className = "" }) => (
-  <div className={`relative group ${className}`}>
-    <div className="absolute -inset-0.5 bg-gradient-to-r from-[#6366f1] to-[#a855f7] rounded-2xl blur opacity-10 group-hover:opacity-20 transition duration-500 pointer-events-none" />
-    <div className="relative bg-white/5 backdrop-blur-xl border border-white/12 rounded-2xl h-full">
-      {children}
-    </div>
+  <div
+    className={`rounded-2xl bg-[#1E293B] border border-[#475569]/50 h-full ${className}`}
+  >
+    {children}
   </div>
 );
 
@@ -45,7 +44,6 @@ export default function Comments() {
     fetchComments();
   }, []);
 
-  // Reset page when filter/search changes
   useEffect(() => {
     setPage(1);
   }, [filter, search]);
@@ -75,7 +73,6 @@ export default function Comments() {
     });
   };
 
-  // Filter + search
   const filtered = useMemo(() => {
     let result =
       filter === "pinned" ? comments.filter((c) => c.is_pinned) : comments;
@@ -84,82 +81,68 @@ export default function Comments() {
       result = result.filter(
         (c) =>
           (c.user_name || "").toLowerCase().includes(q) ||
-          (c.content || "").toLowerCase().includes(q),
+          (c.content || "").toLowerCase().includes(q)
       );
     }
     return result;
   }, [comments, filter, search]);
 
-  // Pagination
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex items-start sm:items-center justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-3">
-          <div className="relative">
-            <div className="absolute -inset-0.5 bg-gradient-to-r from-[#6366f1] to-[#a855f7] rounded-xl blur opacity-50 pointer-events-none" />
-            <div className="relative w-9 h-9 bg-[#030014] rounded-xl border border-white/15 flex items-center justify-center">
-              <MessageSquare className="w-4 h-4 text-indigo-400" />
-            </div>
+          <div className="w-9 h-9 rounded-lg bg-[#1E293B] border border-[#475569]/60 flex items-center justify-center">
+            <MessageSquare className="w-4 h-4 text-[#BAE6FD]" strokeWidth={1.5} />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white">
-              Comments
-            </h1>
-            <p className="text-gray-500 text-xs">
+            <h1 className="text-xl font-semibold text-[#F8FAFC]">Comments</h1>
+            <p className="font-mono tabular-nums text-xs text-[#94A3B8]">
               {comments.length} total · {pinnedCount} pinned
             </p>
           </div>
         </div>
 
-        {/* Filter tabs */}
-        <div className="flex gap-1 p-1 rounded-xl bg-white/5 border border-white/10">
+        <div className="flex gap-1 p-1 rounded-xl bg-[#1E293B] border border-[#475569]/50">
           {[
             { value: "all", label: "All", count: comments.length },
             { value: "pinned", label: "Pinned", count: pinnedCount },
-          ].map((tab) => (
-            <button
-              key={tab.value}
-              onClick={() => setFilter(tab.value)}
-              className={`flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm transition-all duration-200 ${
-                filter === tab.value
-                  ? "bg-gradient-to-r from-indigo-500/25 to-purple-500/20 border border-indigo-500/35 text-white font-medium"
-                  : "text-gray-500 hover:text-gray-300"
-              }`}
-            >
-              {tab.label}
-              <span
-                className={`px-1.5 py-0.5 rounded-full text-xs ${
-                  filter === tab.value
-                    ? "bg-indigo-500/25 text-indigo-300"
-                    : "bg-white/8 text-gray-500"
+          ].map((tab) => {
+            const active = filter === tab.value;
+            return (
+              <button
+                key={tab.value}
+                type="button"
+                onClick={() => setFilter(tab.value)}
+                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 ${
+                  active
+                    ? "bg-[#0F172A] text-[#F8FAFC] border border-[#475569]/60"
+                    : "text-[#94A3B8] hover:text-[#F8FAFC] border border-transparent"
                 }`}
               >
-                {tab.count}
-              </span>
-            </button>
-          ))}
+                <span>{tab.label}</span>
+                <span className="font-mono tabular-nums text-[11px] text-[#64748B]">
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Stats row */}
-      <div className="grid grid-cols-3 gap-3">
+      {/* Stats */}
+      <div className="grid grid-cols-3 gap-4">
         {[
-          { label: "Total", value: comments.length, color: "text-indigo-400" },
-          { label: "Pinned", value: pinnedCount, color: "text-purple-400" },
-          {
-            label: "Unpinned",
-            value: comments.length - pinnedCount,
-            color: "text-blue-400",
-          },
+          { label: "Total", value: comments.length },
+          { label: "Pinned", value: pinnedCount },
+          { label: "Unpinned", value: comments.length - pinnedCount },
         ].map((stat) => (
           <Card key={stat.label}>
-            <div className="p-3 sm:p-4">
-              <p className="text-gray-500 text-xs mb-1">{stat.label}</p>
-              <p className={`text-xl sm:text-2xl font-bold ${stat.color}`}>
+            <div className="p-4">
+              <p className="text-xs text-[#94A3B8]">{stat.label}</p>
+              <p className="mt-1 font-mono tabular-nums text-2xl font-medium text-[#F8FAFC]">
                 {stat.value}
               </p>
             </div>
@@ -167,125 +150,121 @@ export default function Comments() {
         ))}
       </div>
 
-      {/* Search bar */}
+      {/* Search */}
       <div className="relative">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
+        <Search
+          className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B] pointer-events-none"
+          strokeWidth={1.5}
+        />
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search by name or message..."
-          className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-10 py-2.5 text-gray-200 placeholder-gray-600 text-sm outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/20 transition-all"
+          placeholder="Search comments"
+          className="w-full h-10 bg-[#1E293B] border border-[#475569]/60 rounded-lg pl-10 pr-10 text-sm text-[#F8FAFC] placeholder-[#64748B] outline-none focus:border-[#0284C7] transition-colors duration-150"
         />
         {search && (
           <button
+            type="button"
             onClick={() => setSearch("")}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors"
+            aria-label="Clear search"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#F8FAFC] transition-colors duration-150"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" strokeWidth={1.5} />
           </button>
         )}
       </div>
 
-      {/* Result count when searching */}
       {search && (
-        <p className="text-xs text-gray-500 -mt-3">
-          {filtered.length} result{filtered.length !== 1 ? "s" : ""} for "
-          {search}"
+        <p className="font-mono text-xs text-[#94A3B8] -mt-3">
+          {filtered.length} result{filtered.length !== 1 ? "s" : ""} for &quot;{search}&quot;
         </p>
       )}
 
-      {/* Comments List */}
+      {/* List */}
       {loading ? (
-        <div className="flex items-center justify-center py-20">
-          <div className="w-7 h-7 border-2 border-white/10 border-t-indigo-500 rounded-full animate-spin" />
+        <div className="flex items-center justify-center py-16">
+          <div className="w-7 h-7 border-2 border-[#475569] border-t-[#0284C7] rounded-full animate-spin" />
         </div>
       ) : paginated.length === 0 ? (
         <Card>
           <div className="p-14 text-center">
-            <MessageSquare className="w-10 h-10 text-gray-700 mx-auto mb-3" />
-            <p className="text-gray-500 text-sm">
+            <MessageSquare
+              className="w-8 h-8 text-[#64748B] mx-auto mb-3"
+              strokeWidth={1.5}
+            />
+            <p className="text-sm text-[#94A3B8]">
               {search
                 ? "No comments match your search."
                 : filter === "pinned"
-                  ? "No pinned comments."
-                  : "No comments yet."}
+                ? "No pinned comments."
+                : "No comments yet."}
             </p>
           </div>
         </Card>
       ) : (
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           {paginated.map((comment) => (
-            <div key={comment.id} className="relative group">
-              {comment.is_pinned && (
-                <div className="absolute -inset-0.5 bg-gradient-to-r from-[#6366f1] to-[#a855f7] rounded-2xl blur opacity-15 pointer-events-none" />
-              )}
-              <div
-                className={`relative bg-white/5 backdrop-blur-xl border rounded-2xl px-4 py-4 sm:px-5 transition-all duration-200 ${
-                  comment.is_pinned
-                    ? "border-indigo-500/30"
-                    : "border-white/10 hover:border-white/18"
-                }`}
-              >
-                <div className="flex items-start gap-3 sm:gap-4">
-                  {/* Avatar */}
-                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-indigo-500/20 to-purple-500/20 border border-white/10 flex items-center justify-center shrink-0">
-                    <img
-                      src={comment.profile_image || "/default-avatar.jpg"}
-                      alt="Avatar"
-                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover"
-                    />
-                  </div>
+            <div
+              key={comment.id}
+              className={`rounded-xl bg-[#1E293B] border p-4 sm:p-5 transition-colors duration-150 ${
+                comment.is_pinned ? "border-[#BAE6FD]/45" : "border-[#475569]/50"
+              }`}
+            >
+              <div className="flex items-start gap-3.5">
+                <img
+                  src={comment.profile_image || "/default-avatar.jpg"}
+                  alt="Avatar"
+                  className="w-9 h-9 rounded-full object-cover border border-[#475569]/60 shrink-0"
+                />
 
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <span className="text-sm font-semibold text-white">
-                        {/* Highlight search match in name */}
-                        {highlightMatch(
-                          comment.user_name || "Anonymous",
-                          search,
-                        )}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap mb-1">
+                    <span className="text-sm font-medium text-[#F8FAFC]">
+                      {highlightMatch(comment.user_name || "Anonymous", search)}
+                    </span>
+                    {comment.is_pinned && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#0D9488]/20 border border-[#0D9488]/40 font-mono text-[11px] text-[#BAE6FD]">
+                        <Pin className="w-2.5 h-2.5" strokeWidth={1.5} />
+                        Pinned
                       </span>
-                      {comment.is_pinned && (
-                        <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/25 text-indigo-300 text-xs">
-                          <Pin className="w-2.5 h-2.5" /> Pinned
-                        </span>
-                      )}
-                      <span className="flex items-center gap-1 text-gray-600 text-xs ml-auto shrink-0">
-                        <Calendar className="w-3 h-3" />
-                        {formatDate(comment.created_at)}
-                      </span>
-                    </div>
-                    <p className="text-gray-300 text-sm leading-relaxed">
-                      {/* Highlight search match in content */}
-                      {highlightMatch(comment.content || "", search)}
-                    </p>
+                    )}
+                    <span className="inline-flex items-center gap-1 font-mono text-xs text-[#64748B] ml-auto shrink-0">
+                      <Calendar className="w-3 h-3" strokeWidth={1.5} />
+                      {formatDate(comment.created_at)}
+                    </span>
                   </div>
+                  <p className="text-sm text-[#CBD5E1] leading-relaxed">
+                    {highlightMatch(comment.content || "", search)}
+                  </p>
+                </div>
 
-                  {/* Action buttons */}
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      onClick={() => pin(comment.id, !comment.is_pinned)}
-                      title={comment.is_pinned ? "Unpin" : "Pin"}
-                      className={`p-2 rounded-lg border transition-all duration-200 ${
-                        comment.is_pinned
-                          ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-400 hover:bg-indigo-500/20"
-                          : "border-white/10 text-gray-500 hover:text-indigo-400 hover:border-indigo-500/25"
-                      }`}
-                    >
-                      {comment.is_pinned ? (
-                        <PinOff className="w-3.5 h-3.5" />
-                      ) : (
-                        <Pin className="w-3.5 h-3.5" />
-                      )}
-                    </button>
-                    <button
-                      onClick={() => remove(comment.id)}
-                      className="p-2 rounded-lg border border-white/10 text-gray-500 hover:text-red-400 hover:border-red-500/20 hover:bg-red-500/5 transition-all duration-200"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => pin(comment.id, !comment.is_pinned)}
+                    title={comment.is_pinned ? "Unpin" : "Pin"}
+                    aria-label={comment.is_pinned ? "Unpin comment" : "Pin comment"}
+                    className={`p-2 rounded-lg border transition-colors duration-150 ${
+                      comment.is_pinned
+                        ? "border-[#0D9488]/50 bg-[#0D9488]/15 text-[#BAE6FD]"
+                        : "border-[#475569]/60 text-[#94A3B8] hover:text-[#F8FAFC] hover:border-[#64748B]"
+                    }`}
+                  >
+                    {comment.is_pinned ? (
+                      <PinOff className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    ) : (
+                      <Pin className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => remove(comment.id)}
+                    aria-label="Delete comment"
+                    className="p-2 rounded-lg border border-[#475569]/60 text-[#94A3B8] hover:text-red-300 hover:border-red-500/40 hover:bg-red-500/10 transition-colors duration-150"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  </button>
                 </div>
               </div>
             </div>
@@ -293,26 +272,26 @@ export default function Comments() {
         </div>
       )}
 
-      {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between gap-3 pt-2">
-          <p className="text-xs text-gray-500">
+          <p className="font-mono tabular-nums text-xs text-[#94A3B8]">
             Showing {(page - 1) * PAGE_SIZE + 1}–
             {Math.min(page * PAGE_SIZE, filtered.length)} of {filtered.length}
           </p>
           <div className="flex items-center gap-1">
             <button
+              type="button"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="p-1.5 rounded-lg border border-white/10 text-gray-400 hover:text-white hover:border-white/20 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              aria-label="Previous page"
+              className="p-1.5 rounded-lg border border-[#475569]/60 text-[#94A3B8] hover:text-[#F8FAFC] disabled:opacity-35 transition-colors duration-150"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-4 h-4" strokeWidth={1.5} />
             </button>
 
-            {/* Page numbers */}
             {Array.from({ length: totalPages }, (_, i) => i + 1)
               .filter(
-                (p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1,
+                (p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1
               )
               .reduce((acc, p, i, arr) => {
                 if (i > 0 && arr[i - 1] !== p - 1) acc.push("...");
@@ -321,33 +300,33 @@ export default function Comments() {
               }, [])
               .map((p, i) =>
                 p === "..." ? (
-                  <span
-                    key={`dots-${i}`}
-                    className="px-2 text-gray-600 text-xs"
-                  >
+                  <span key={`dots-${i}`} className="px-2 text-[#64748B] text-xs">
                     …
                   </span>
                 ) : (
                   <button
                     key={p}
+                    type="button"
                     onClick={() => setPage(p)}
-                    className={`min-w-[32px] h-8 px-2 rounded-lg text-xs border transition-all duration-200 ${
+                    className={`min-w-[32px] h-8 px-2 rounded-lg font-mono tabular-nums text-xs border transition-colors duration-150 ${
                       page === p
-                        ? "bg-indigo-500/20 border-indigo-500/40 text-indigo-300 font-medium"
-                        : "border-white/10 text-gray-400 hover:text-white hover:border-white/20"
+                        ? "bg-[#0F172A] border-[#0284C7] text-[#F8FAFC] font-medium"
+                        : "border-[#475569]/60 text-[#94A3B8] hover:text-[#F8FAFC]"
                     }`}
                   >
                     {p}
                   </button>
-                ),
+                )
               )}
 
             <button
+              type="button"
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
-              className="p-1.5 rounded-lg border border-white/10 text-gray-400 hover:text-white hover:border-white/20 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              aria-label="Next page"
+              className="p-1.5 rounded-lg border border-[#475569]/60 text-[#94A3B8] hover:text-[#F8FAFC] disabled:opacity-35 transition-colors duration-150"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
             </button>
           </div>
         </div>
@@ -356,21 +335,20 @@ export default function Comments() {
   );
 }
 
-// Highlight matching text
 function highlightMatch(text, query) {
   if (!query.trim()) return text;
   const regex = new RegExp(
     `(${query.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`,
-    "gi",
+    "gi"
   );
   const parts = text.split(regex);
   return parts.map((part, i) =>
     regex.test(part) ? (
-      <mark key={i} className="bg-indigo-500/30 text-indigo-200 rounded px-0.5">
+      <mark key={i} className="bg-[#E0F2FE] text-[#0F172A] rounded px-0.5">
         {part}
       </mark>
     ) : (
       part
-    ),
+    )
   );
 }

@@ -1,29 +1,26 @@
-import React from "react";
-import { CheckCircle } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { Link } from "react-router-dom";
 
-const ThankYouPage = () => {
-  return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="text-center">
-        <div className="flex justify-center mb-6">
-          <CheckCircle className="w-16 h-16 text-[#6366f1]" />
-        </div>
-        <h1 className="text-4xl md:text-5xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-[#6366f1] to-[#a855f7]">
-          Thank You!
-        </h1>
-        <p className="text-gray-400 text-lg mb-8">
-          Your message has been received. I'll get back to you as soon as possible.
-        </p>
-        <Link
-          to="/"
-          className="inline-flex items-center justify-center px-8 py-3 bg-gradient-to-r from-[#6366f1] to-[#a855f7] text-white rounded-xl font-semibold transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:shadow-[#6366f1]/20 active:scale-[0.98]"
-        >
-          Back to Home
-        </Link>
+const ThankYouPage = () => (
+  <div className="relative z-10 min-h-screen bg-[#0F172A] flex items-center justify-center px-6">
+    <div className="max-w-md w-full rounded-2xl bg-[#1E293B] border border-[#475569]/50 p-8 text-center space-y-5">
+      <div className="w-12 h-12 mx-auto rounded-xl bg-[#0D9488]/15 border border-[#0D9488]/40 flex items-center justify-center text-[#0D9488]">
+        <CheckCircle2 className="w-6 h-6" strokeWidth={1.5} />
       </div>
+      <div className="space-y-2">
+        <h1 className="text-2xl font-semibold text-[#F8FAFC]">Message received</h1>
+        <p className="text-sm text-[#CBD5E1]">
+          Thank you for getting in touch. I will reply as soon as possible.
+        </p>
+      </div>
+      <Link
+        to="/"
+        className="inline-flex items-center justify-center h-10 px-5 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-medium transition-colors duration-150"
+      >
+        Return home
+      </Link>
     </div>
-  );
-};
+  </div>
+);
 
 export default ThankYouPage;
