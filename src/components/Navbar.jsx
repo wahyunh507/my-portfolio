@@ -4,7 +4,7 @@ import { Menu, X } from "lucide-react";
 const NAV_ITEMS = [
   { href: "#Home", label: "Home" },
   { href: "#About", label: "About" },
-  { href: "#Resume", label: "Experience" },
+  { href: "#Resume", label: "Resume" },
   { href: "#Portofolio", label: "Projects" },
   { href: "#Contact", label: "Contact" },
 ];
@@ -17,7 +17,7 @@ const Navbar = () => {
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 16);
-      const scrollPos = window.scrollY + 200;
+      const scrollPos = window.scrollY + 180;
 
       for (let i = NAV_ITEMS.length - 1; i >= 0; i--) {
         const item = NAV_ITEMS[i];
@@ -55,7 +55,7 @@ const Navbar = () => {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
         isOpen || scrolled
-          ? "bg-[#0F172A]/95 backdrop-blur-md border-b border-[#475569]/40"
+          ? "bg-[#0B1120]/95 backdrop-blur-md border-b border-slate-700/50"
           : "bg-transparent border-b border-transparent"
       }`}
     >
@@ -64,9 +64,9 @@ const Navbar = () => {
           <a
             href="#Home"
             onClick={(e) => scrollToSection(e, "#Home")}
-            className="inline-flex items-center gap-2.5 text-[15px] font-medium text-[#F8FAFC] hover:text-[#BAE6FD] transition-colors duration-150"
+            className="inline-flex items-center gap-2.5 text-[15px] font-medium text-[#F8FAFC] hover:text-[#38BDF8] transition-colors duration-150"
           >
-            <span className="w-2 h-2 rounded-full bg-[#0D9488]" aria-hidden="true" />
+            <span className="w-2 h-2 rounded-full bg-[#F97316]" aria-hidden="true" />
             <span>Wahyu Nur Hidayat</span>
           </a>
 
@@ -86,7 +86,7 @@ const Navbar = () => {
                 >
                   {item.label}
                   <span
-                    className={`absolute left-0 right-0 -bottom-px h-0.5 rounded-full bg-[#2563EB] transition-opacity duration-150 ${
+                    className={`absolute left-0 right-0 -bottom-px h-0.5 rounded-full bg-[#38BDF8] transition-opacity duration-150 ${
                       active ? "opacity-100" : "opacity-0"
                     }`}
                   />
@@ -96,7 +96,7 @@ const Navbar = () => {
             <a
               href="#Contact"
               onClick={(e) => scrollToSection(e, "#Contact")}
-              className="px-4 py-2 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-medium transition-colors duration-150"
+              className="px-4 py-2 rounded-lg bg-[#1E293B] hover:bg-slate-700/80 border border-slate-700/60 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-[#F8FAFC] text-sm font-medium transition-colors duration-150"
             >
               Get in touch
             </a>
@@ -107,7 +107,7 @@ const Navbar = () => {
             onClick={() => setIsOpen((prev) => !prev)}
             aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={isOpen}
-            className="md:hidden p-2 rounded-lg text-[#CBD5E1] hover:text-[#F8FAFC] hover:bg-[#1E293B] border border-transparent hover:border-[#475569]/50 transition-colors duration-150"
+            className="md:hidden p-2 rounded-lg text-[#CBD5E1] hover:text-[#F8FAFC] hover:bg-[#1E293B] border border-transparent hover:border-slate-700/60 transition-colors duration-150"
           >
             {isOpen ? (
               <X className="w-5 h-5" strokeWidth={1.5} />
@@ -119,7 +119,7 @@ const Navbar = () => {
       </div>
 
       {isOpen && (
-        <div className="md:hidden bg-[#0F172A] border-b border-[#475569]/40">
+        <div className="md:hidden bg-[#0B1120] border-b border-slate-700/50">
           <nav className="max-w-6xl mx-auto px-6 py-4 flex flex-col gap-1" aria-label="Mobile navigation">
             {NAV_ITEMS.map((item) => {
               const active = activeSection === item.href.slice(1);
@@ -130,12 +130,12 @@ const Navbar = () => {
                   onClick={(e) => scrollToSection(e, item.href)}
                   className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-150 ${
                     active
-                      ? "bg-[#1E293B] text-[#F8FAFC]"
-                      : "text-[#CBD5E1] hover:bg-[#1E293B]/60 hover:text-[#F8FAFC]"
+                      ? "bg-[#111827] border border-slate-700/50 text-[#F8FAFC]"
+                      : "text-[#CBD5E1] hover:bg-[#111827]/70 hover:text-[#F8FAFC]"
                   }`}
                 >
                   <span>{item.label}</span>
-                  {active && <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB]" />}
+                  {active && <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8]" />}
                 </a>
               );
             })}

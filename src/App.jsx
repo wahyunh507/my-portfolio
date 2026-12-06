@@ -19,7 +19,7 @@ const ProjectDetails = lazy(() => import("./components/ProjectDetail"));
 const NotFoundPage = lazy(() => import("./Pages/404"));
 
 const LandingPage = () => (
-  <div className="relative min-h-screen bg-[#0F172A] text-[#F8FAFC]">
+  <div className="relative min-h-screen bg-[#0B1120] text-[#F8FAFC]">
     <Navbar />
     <main>
       <Home />
@@ -35,8 +35,8 @@ const LandingPage = () => (
 );
 
 const ProjectPageLayout = () => (
-  <div className="relative min-h-screen bg-[#0F172A] text-[#F8FAFC]">
-    <Suspense fallback={<div className="min-h-screen bg-[#0F172A]" />}>
+  <div className="relative min-h-screen bg-[#0B1120] text-[#F8FAFC]">
+    <Suspense fallback={<div className="min-h-screen bg-[#0B1120]" />}>
       <ProjectDetails />
     </Suspense>
     <Footer />

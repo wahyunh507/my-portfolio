@@ -16,7 +16,7 @@ const TechStackIcon = ({ TechStackIcon: iconSrc, Language }) => {
       : iconSrc;
 
   return (
-    <div className="p-4 rounded-xl bg-[#1E293B] border border-[#475569]/50 hover:border-[#64748B] transition-colors duration-150 flex flex-col items-center justify-center gap-3 text-center">
+    <div className="p-4 rounded-xl bg-[#111827] border border-slate-700/50 hover:border-[#38BDF8]/50 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] transition-colors duration-150 flex flex-col items-center justify-center gap-3 text-center">
       {normalizedSrc && !imgError ? (
         <img
           src={normalizedSrc}
@@ -26,7 +26,7 @@ const TechStackIcon = ({ TechStackIcon: iconSrc, Language }) => {
           loading="lazy"
         />
       ) : (
-        <div className="h-10 w-10 rounded-lg bg-[#0F172A] border border-[#475569]/50 flex items-center justify-center font-mono text-xs font-medium text-[#BAE6FD]">
+        <div className="h-10 w-10 rounded-lg bg-[#0B1120] border border-slate-700/60 flex items-center justify-center font-mono text-xs font-medium text-[#38BDF8]">
           {initials}
         </div>
       )}

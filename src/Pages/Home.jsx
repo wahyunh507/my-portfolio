@@ -107,30 +107,30 @@ const Home = () => {
         className="relative z-10 min-h-screen flex items-center pt-24 pb-16 lg:pt-28 lg:pb-24"
       >
         <div className="max-w-6xl w-full mx-auto px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             {/* Left content column */}
             <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-[#1E293B] border border-[#475569]/50 text-xs text-[#BAE6FD] font-mono">
-                <span className="w-2 h-2 rounded-full bg-[#0D9488]" aria-hidden="true" />
+              <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-[#111827] border border-slate-700/50 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-xs text-[#CBD5E1] font-mono">
+                <span className="w-2 h-2 rounded-full bg-[#F97316]" aria-hidden="true" />
                 <span>MEng Student at PENS · Founder, Funa.id</span>
               </div>
 
               {loading ? (
                 <SettingsSkeleton lines={2} className="max-w-md" />
               ) : (
-                <h1 className="text-4xl sm:text-5xl lg:text-[52px] font-semibold tracking-tight leading-[1.08] text-[#F8FAFC]">
+                <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-semibold tracking-tight leading-[1.06] text-[#F8FAFC]">
                   {settings.hero_title}
                 </h1>
               )}
 
               <div className="min-h-[32px] flex items-center">
                 {loading ? (
-                  <div className="h-6 w-64 bg-[#1E293B] rounded-md" />
+                  <div className="h-6 w-64 bg-[#111827] rounded-md" />
                 ) : (
-                  <p className="text-lg sm:text-xl font-medium text-[#BAE6FD]">
+                  <p className="text-lg sm:text-xl font-medium text-[#38BDF8]">
                     <span>{text}</span>
                     <span
-                      className="inline-block w-0.5 h-5 bg-[#2563EB] ml-1 align-middle animate-caret"
+                      className="inline-block w-0.5 h-5 bg-[#F97316] ml-1 align-middle animate-caret"
                       aria-hidden="true"
                     />
                   </p>
@@ -146,7 +146,7 @@ const Home = () => {
                   {techStack.map((tech, index) => (
                     <span
                       key={index}
-                      className="px-3 py-1 rounded-md bg-[#1E293B] border border-[#475569]/50 font-mono text-xs text-[#CBD5E1]"
+                      className="px-3 py-1 rounded-md bg-[#111827] border border-slate-700/50 font-mono text-xs text-[#38BDF8]"
                     >
                       {tech}
                     </span>
@@ -154,21 +154,20 @@ const Home = () => {
                 </div>
               )}
 
-              {/* Primary + secondary action only */}
+              {/* Warm coral primary CTA + slate/sky secondary CTA */}
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <a
                   href="#Portofolio"
-                  className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-medium transition-colors duration-150"
+                  className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-[#F97316] hover:bg-[#FB923C] text-[#0B1120] text-sm font-semibold transition-colors duration-150"
                 >
-                  <span>View projects</span>
-                  <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+                  <span>View Projects</span>
+                  <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
                 </a>
                 <a
-                  href="#Contact"
-                  className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-[#1E293B] hover:bg-[#334155] border border-[#475569] text-[#F8FAFC] text-sm font-medium transition-colors duration-150"
+                  href="#Resume"
+                  className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-[#111827] hover:bg-[#1E293B] border border-slate-700/60 hover:border-[#38BDF8]/50 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-[#F8FAFC] text-sm font-medium transition-colors duration-150"
                 >
-                  <Mail className="w-4 h-4 text-[#BAE6FD]" strokeWidth={1.5} />
-                  <span>Contact</span>
+                  <span>Explore Resume</span>
                 </a>
               </div>
 
@@ -181,7 +180,7 @@ const Home = () => {
                       target={link.startsWith("mailto:") ? undefined : "_blank"}
                       rel={link.startsWith("mailto:") ? undefined : "noopener noreferrer"}
                       aria-label={label}
-                      className="w-9 h-9 rounded-lg bg-[#1E293B] border border-[#475569]/50 hover:border-[#64748B] flex items-center justify-center text-[#94A3B8] hover:text-[#F8FAFC] transition-colors duration-150"
+                      className="w-9 h-9 rounded-lg bg-[#111827] border border-slate-700/50 hover:border-[#38BDF8]/50 flex items-center justify-center text-[#94A3B8] hover:text-[#F8FAFC] transition-colors duration-150"
                     >
                       <Icon className="w-4 h-4" strokeWidth={1.5} />
                     </a>
@@ -196,7 +195,7 @@ const Home = () => {
               !settings.hero_visual_config?.mode ? (
                 <CyberHeroIllustration config={settings.hero_visual_config} />
               ) : (
-                <div className="rounded-2xl border border-[#475569]/50 bg-[#1E293B] p-4">
+                <div className="rounded-2xl bg-[#111827] border border-slate-700/50 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-4">
                   <img
                     src={
                       settings.hero_visual_config?.mode === "custom_upload" &&

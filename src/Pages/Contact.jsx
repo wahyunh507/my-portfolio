@@ -34,7 +34,7 @@ const ContactPage = () => {
         text: "Set a contact email in Dashboard > General Settings.",
         icon: "warning",
         confirmButtonColor: "#0284C7",
-        background: "#1E293B",
+        background: "#111827",
         color: "#F8FAFC",
       });
       setIsSubmitting(false);
@@ -45,7 +45,7 @@ const ContactPage = () => {
       title: "Sending message",
       html: "Please wait while your message is delivered.",
       allowOutsideClick: false,
-      background: "#1E293B",
+      background: "#111827",
       color: "#F8FAFC",
       didOpen: () => {
         Swal.showLoading();
@@ -70,7 +70,7 @@ const ContactPage = () => {
         text: "Thank you for reaching out. I will respond shortly.",
         icon: "success",
         confirmButtonColor: "#0284C7",
-        background: "#1E293B",
+        background: "#111827",
         color: "#F8FAFC",
         timer: 2200,
         timerProgressBar: true,
@@ -84,7 +84,7 @@ const ContactPage = () => {
           text: "Thank you for reaching out. I will respond shortly.",
           icon: "success",
           confirmButtonColor: "#0284C7",
-          background: "#1E293B",
+          background: "#111827",
           color: "#F8FAFC",
           timer: 2200,
           timerProgressBar: true,
@@ -96,7 +96,7 @@ const ContactPage = () => {
           text: "Something went wrong. Please try again later.",
           icon: "error",
           confirmButtonColor: "#0284C7",
-          background: "#1E293B",
+          background: "#111827",
           color: "#F8FAFC",
         });
       }
@@ -108,11 +108,11 @@ const ContactPage = () => {
   return (
     <section
       id="Contact"
-      className="relative z-10 py-20 lg:py-24 border-t border-[#475569]/30"
+      className="relative z-10 py-20 lg:py-24 border-t border-slate-700/50"
     >
       <div className="max-w-6xl mx-auto px-6">
         <div className="mb-12 max-w-2xl">
-          <p className="font-mono text-xs text-[#BAE6FD] mb-2">Contact</p>
+          <p className="font-mono text-xs text-[#38BDF8] mb-2">Contact</p>
           <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#F8FAFC]">
             Get in touch
           </h2>
@@ -122,9 +122,8 @@ const ContactPage = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Direct message + social links */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="rounded-2xl bg-[#1E293B] border border-[#475569]/50 p-6 sm:p-7">
+            <div className="rounded-2xl bg-[#111827] border border-slate-700/50 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-6 sm:p-7">
               <h3 className="text-lg font-medium text-[#F8FAFC]">Send a message</h3>
               <p className="mt-1 text-sm text-[#94A3B8]">
                 Direct inquiries go straight to my inbox.
@@ -137,7 +136,7 @@ const ContactPage = () => {
                   </label>
                   <div className="relative">
                     <User
-                      className="absolute left-3.5 top-3 w-4 h-4 text-[#64748B]"
+                      className="absolute left-3.5 top-3 w-4 h-4 text-[#94A3B8]"
                       strokeWidth={1.5}
                     />
                     <input
@@ -149,7 +148,7 @@ const ContactPage = () => {
                       onChange={handleChange}
                       disabled={isSubmitting}
                       required
-                      className="w-full h-10 pl-10 pr-3.5 rounded-lg bg-[#0F172A] border border-[#475569]/60 text-sm text-[#F8FAFC] placeholder-[#64748B] focus:border-[#0284C7] focus:outline-none transition-colors duration-150 disabled:opacity-50"
+                      className="w-full h-10 pl-10 pr-3.5 rounded-lg bg-[#0B1120] border border-slate-700/60 text-sm text-[#F8FAFC] placeholder-[#64748B] focus:border-[#38BDF8] focus:outline-none transition-colors duration-150 disabled:opacity-50"
                     />
                   </div>
                 </div>
@@ -160,7 +159,7 @@ const ContactPage = () => {
                   </label>
                   <div className="relative">
                     <Mail
-                      className="absolute left-3.5 top-3 w-4 h-4 text-[#64748B]"
+                      className="absolute left-3.5 top-3 w-4 h-4 text-[#94A3B8]"
                       strokeWidth={1.5}
                     />
                     <input
@@ -172,7 +171,7 @@ const ContactPage = () => {
                       onChange={handleChange}
                       disabled={isSubmitting}
                       required
-                      className="w-full h-10 pl-10 pr-3.5 rounded-lg bg-[#0F172A] border border-[#475569]/60 text-sm text-[#F8FAFC] placeholder-[#64748B] focus:border-[#0284C7] focus:outline-none transition-colors duration-150 disabled:opacity-50"
+                      className="w-full h-10 pl-10 pr-3.5 rounded-lg bg-[#0B1120] border border-slate-700/60 text-sm text-[#F8FAFC] placeholder-[#64748B] focus:border-[#38BDF8] focus:outline-none transition-colors duration-150 disabled:opacity-50"
                     />
                   </div>
                 </div>
@@ -183,7 +182,7 @@ const ContactPage = () => {
                   </label>
                   <div className="relative">
                     <MessageSquare
-                      className="absolute left-3.5 top-3 w-4 h-4 text-[#64748B]"
+                      className="absolute left-3.5 top-3 w-4 h-4 text-[#94A3B8]"
                       strokeWidth={1.5}
                     />
                     <textarea
@@ -195,7 +194,7 @@ const ContactPage = () => {
                       disabled={isSubmitting}
                       required
                       rows={4}
-                      className="w-full pl-10 pr-3.5 py-2.5 rounded-lg bg-[#0F172A] border border-[#475569]/60 text-sm text-[#F8FAFC] placeholder-[#64748B] focus:border-[#0284C7] focus:outline-none transition-colors duration-150 resize-y min-h-[112px] disabled:opacity-50"
+                      className="w-full pl-10 pr-3.5 py-2.5 rounded-lg bg-[#0B1120] border border-slate-700/60 text-sm text-[#F8FAFC] placeholder-[#64748B] focus:border-[#38BDF8] focus:outline-none transition-colors duration-150 resize-y min-h-[112px] disabled:opacity-50"
                     />
                   </div>
                 </div>
@@ -218,7 +217,6 @@ const ContactPage = () => {
             />
           </div>
 
-          {/* Public guestbook / comments */}
           <div className="lg:col-span-7">
             <Komentar />
           </div>

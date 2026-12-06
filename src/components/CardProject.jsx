@@ -4,8 +4,8 @@ import { toSlug } from "../utils/slug";
 
 const CardProject = ({ Img, Title, Description, Link: ProjectLink, TechStack, id }) => {
   return (
-    <article className="group flex flex-col rounded-xl bg-[#1E293B] border border-[#475569]/50 hover:border-[#64748B] overflow-hidden transition-colors duration-150 h-full">
-      <div className="aspect-[16/9] bg-[#0F172A] border-b border-[#475569]/40 overflow-hidden">
+    <article className="group flex flex-col rounded-xl bg-[#111827] border border-slate-700/50 hover:border-[#38BDF8]/50 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] overflow-hidden transition-colors duration-150 h-full">
+      <div className="aspect-[16/9] bg-[#0B1120] border-b border-slate-700/50 overflow-hidden">
         {Img ? (
           <img
             src={Img}
@@ -14,7 +14,7 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, TechStack, id
             className="w-full h-full object-cover"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-[#64748B]">
+          <div className="w-full h-full flex items-center justify-center text-[#94A3B8]">
             <FolderGit2 className="w-8 h-8" strokeWidth={1.5} />
           </div>
         )}
@@ -26,7 +26,7 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, TechStack, id
         </h3>
 
         {Description && (
-          <p className="mt-2 text-sm text-[#94A3B8] leading-relaxed line-clamp-2">
+          <p className="mt-2 text-sm text-[#CBD5E1] leading-relaxed line-clamp-2">
             {Description}
           </p>
         )}
@@ -36,7 +36,7 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, TechStack, id
             {TechStack.slice(0, 4).map((tech) => (
               <span
                 key={tech}
-                className="px-2 py-0.5 rounded bg-[#0F172A] border border-[#475569]/40 font-mono text-[11px] text-[#CBD5E1]"
+                className="px-2 py-0.5 rounded bg-[#0B1120] border border-slate-700/60 font-mono text-[11px] text-[#38BDF8]"
               >
                 {tech}
               </span>
@@ -44,31 +44,31 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, TechStack, id
           </div>
         )}
 
-        <div className="mt-auto pt-5 flex items-center justify-between gap-3 border-t border-[#475569]/30">
+        <div className="mt-auto pt-5 flex items-center justify-between gap-3 border-t border-slate-700/40">
           {ProjectLink ? (
             <a
               href={ProjectLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#BAE6FD] hover:underline underline-offset-4 decoration-[#2563EB]"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#38BDF8] hover:underline underline-offset-4"
             >
               <span>Live demo</span>
               <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
             </a>
           ) : (
-            <span className="text-xs text-[#64748B]">Private deployment</span>
+            <span className="font-mono text-xs text-[#94A3B8]">Internal / On-prem</span>
           )}
 
           {id ? (
             <Link
               to={`/project/${toSlug(Title)}`}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0F172A] hover:bg-[#334155] border border-[#475569]/60 text-xs font-medium text-[#F8FAFC] transition-colors duration-150"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1E293B] hover:bg-slate-700/80 border border-slate-700/60 text-xs font-medium text-[#F8FAFC] transition-colors duration-150"
             >
               <span>Details</span>
-              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <ArrowRight className="w-3.5 h-3.5 text-[#38BDF8]" strokeWidth={1.5} />
             </Link>
           ) : (
-            <span className="text-xs text-[#64748B]">No details</span>
+            <span className="text-xs text-[#94A3B8]">No details</span>
           )}
         </div>
       </div>

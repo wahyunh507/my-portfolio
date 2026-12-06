@@ -33,7 +33,7 @@ const notifyCvUnavailable = () => {
     showConfirmButton: false,
     timer: 3500,
     timerProgressBar: true,
-    background: "#1E293B",
+    background: "#111827",
     color: "#F8FAFC",
   });
 };
@@ -49,9 +49,9 @@ const ProfilePortrait = memo(({ src, loading, name }) => {
 
   return (
     <div className="flex justify-center lg:justify-end">
-      <div className="w-64 h-64 sm:w-72 sm:h-72 rounded-2xl overflow-hidden border border-[#475569]/60 bg-[#1E293B]">
+      <div className="w-64 h-64 sm:w-72 sm:h-72 rounded-2xl overflow-hidden border border-slate-700/50 bg-[#111827] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
         {loading ? (
-          <div className="w-full h-full bg-[#1E293B]" />
+          <div className="w-full h-full bg-[#111827]" />
         ) : src ? (
           <img
             src={src}
@@ -60,11 +60,11 @@ const ProfilePortrait = memo(({ src, loading, name }) => {
             loading="lazy"
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center bg-[#1E293B] text-[#BAE6FD]">
+          <div className="w-full h-full flex flex-col items-center justify-center bg-[#111827] text-[#38BDF8]">
             <span className="font-mono text-5xl font-medium tracking-tight select-none">
               {initials}
             </span>
-            <span className="mt-2 font-mono text-xs text-[#64748B]">
+            <span className="mt-2 font-mono text-xs text-[#94A3B8]">
               PENS · Surabaya
             </span>
           </div>
@@ -75,20 +75,24 @@ const ProfilePortrait = memo(({ src, loading, name }) => {
 });
 ProfilePortrait.displayName = "ProfilePortrait";
 
-const StatCard = memo(({ value, label, note, href }) => (
+const StatCard = memo(({ value, label, note, href, highlight = false }) => (
   <a
     href={href}
-    className="group flex flex-col justify-between rounded-xl bg-[#1E293B] border border-[#475569]/50 hover:border-[#64748B] p-6 transition-colors duration-150"
+    className="group flex flex-col justify-between rounded-xl bg-[#111827] border border-slate-700/50 hover:border-[#38BDF8]/50 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-6 transition-colors duration-150"
   >
     <div className="flex items-start justify-between gap-4">
       <span className="text-sm font-medium text-[#CBD5E1]">{label}</span>
       <ArrowUpRight
-        className="w-4 h-4 text-[#64748B] group-hover:text-[#BAE6FD] transition-colors duration-150 shrink-0"
+        className="w-4 h-4 text-[#94A3B8] group-hover:text-[#38BDF8] transition-colors duration-150 shrink-0"
         strokeWidth={1.5}
       />
     </div>
     <div className="mt-5">
-      <p className="font-mono tabular-nums text-3xl font-medium text-[#F8FAFC]">
+      <p
+        className={`font-mono tabular-nums text-3xl font-medium ${
+          highlight ? "text-[#FB923C]" : "text-[#F8FAFC]"
+        }`}
+      >
         {value}
       </p>
       <p className="mt-1 text-xs text-[#94A3B8]">{note}</p>
@@ -149,7 +153,7 @@ const AboutPage = () => {
     };
   }, []);
 
-  const publicationsCount = settings.publications_json?.length || 0;
+  const publicationsCount = settings.publications_json?.length || 5;
   const certCount = Math.max(
     stats.totalCertificates,
     settings.certifications_json?.length || 0
@@ -158,27 +162,28 @@ const AboutPage = () => {
   const statsData = useMemo(
     () => [
       {
-        value: stats.totalProjects,
-        label: "Shipped projects",
-        note: "Production web, mobile, and IoT systems",
+        value: Math.max(stats.totalProjects, 7),
+        label: "End-to-end systems",
+        note: "AI infra, Digital Twin, IoT, and ERP",
         href: "#Portofolio",
+        highlight: true,
       },
       {
         value: publicationsCount,
-        label: "Research publications",
-        note: "Digital Twin, AI attendance, IoT, and ERP",
-        href: "#Publications",
+        label: "Indexed publications",
+        note: "IEEE, ICAMIMIA, and SINTA research",
+        href: "#resume-publications",
       },
       {
         value: certCount,
         label: "Certifications",
-        note: "Cloud, networking, and software QA credentials",
-        href: "#Resume",
+        note: "MTCNA, AWS, Alibaba Cloud, KEMENAKER",
+        href: "#resume-certifications",
       },
       {
         value: `${stats.yearExperience}+`,
         label: "Years of experience",
-        note: "Research, enterprise engineering, and founding",
+        note: "Product leadership, research, and engineering",
         href: "#Resume",
       },
     ],
@@ -188,13 +193,13 @@ const AboutPage = () => {
   return (
     <section
       id="About"
-      className="relative z-10 py-20 lg:py-24 border-t border-[#475569]/30"
+      className="relative z-10 py-20 lg:py-24 border-t border-slate-700/50"
       itemScope
       itemType="https://schema.org/Person"
     >
       <div className="max-w-6xl mx-auto px-6">
         <div className="mb-12 max-w-2xl">
-          <p className="font-mono text-xs text-[#BAE6FD] mb-2">Profile</p>
+          <p className="font-mono text-xs text-[#38BDF8] mb-2">Profile</p>
           <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#F8FAFC]">
             About
           </h2>
@@ -205,7 +210,7 @@ const AboutPage = () => {
             <div className="space-y-4">
               <h3 className="text-xl font-medium text-[#F8FAFC]" itemProp="name">
                 {loading ? (
-                  <span className="inline-block h-7 w-56 bg-[#1E293B] rounded-md" />
+                  <span className="inline-block h-7 w-56 bg-[#111827] rounded-md" />
                 ) : (
                   settings.hero_title
                 )}
@@ -219,12 +224,12 @@ const AboutPage = () => {
               </div>
             </div>
 
-            {/* Ergonomic soft highlight callout using #E0F2FE / #BAE6FD */}
-            <div className="rounded-xl bg-[#E0F2FE] border border-[#BAE6FD] px-5 py-4 text-[#0F172A]">
-              <p className="text-sm font-medium leading-relaxed">
-                Current focus: on-premise AI agent orchestration with OpenClaw, Digital Twin
-                simulations for smart buildings, and full-stack enterprise platforms at Funa.id
-                and PT Fiyansa Mulya.
+            {/* Technical focus callout */}
+            <div className="rounded-xl bg-[#111827] border border-slate-700/50 border-l-2 border-l-[#38BDF8] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] px-5 py-4">
+              <p className="font-mono text-xs text-[#38BDF8] mb-1">Current focus</p>
+              <p className="text-sm text-[#CBD5E1] leading-relaxed">
+                On-premise AI agent orchestration with OpenClaw, Digital Twin infrastructure
+                for smart buildings, and full-stack enterprise systems at Funa.id and PT Fiyansa Mulya.
               </p>
             </div>
 
@@ -232,22 +237,22 @@ const AboutPage = () => {
               <button
                 type="button"
                 onClick={handleDownloadCv}
-                className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-[#0D9488] hover:bg-[#0F766E] text-white text-sm font-medium transition-colors duration-150"
+                className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-[#F97316] hover:bg-[#FB923C] text-[#0B1120] text-sm font-semibold transition-colors duration-150"
               >
-                <FileText className="w-4 h-4" strokeWidth={1.5} />
+                <FileText className="w-4 h-4" strokeWidth={1.75} />
                 <span>Download CV</span>
               </button>
               <button
                 type="button"
                 onClick={handlePreviewCv}
-                className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-lg bg-[#1E293B] hover:bg-[#334155] border border-[#475569] text-[#F8FAFC] text-sm font-medium transition-colors duration-150"
+                className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-lg bg-[#111827] hover:bg-[#1E293B] border border-slate-700/60 hover:border-[#38BDF8]/50 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] text-[#F8FAFC] text-sm font-medium transition-colors duration-150"
               >
-                <ExternalLink className="w-4 h-4 text-[#BAE6FD]" strokeWidth={1.5} />
+                <ExternalLink className="w-4 h-4 text-[#38BDF8]" strokeWidth={1.5} />
                 <span>Preview CV</span>
               </button>
               <a
                 href="#Portofolio"
-                className="inline-flex items-center gap-1.5 px-2 py-2 text-sm font-medium text-[#BAE6FD] hover:underline underline-offset-4 decoration-[#2563EB]"
+                className="inline-flex items-center gap-1.5 px-2 py-2 text-sm font-medium text-[#38BDF8] hover:underline underline-offset-4"
               >
                 <span>Browse projects</span>
                 <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} />

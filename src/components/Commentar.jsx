@@ -15,12 +15,12 @@ const Comment = memo(({ comment, formatDate, isPinned = false }) => (
   <div
     className={`p-4 rounded-xl border transition-colors duration-150 ${
       isPinned
-        ? "bg-[#E0F2FE]/10 border-[#BAE6FD]/35"
-        : "bg-[#0F172A] border-[#475569]/40"
+        ? "bg-[#1E293B] border-[#38BDF8]/35"
+        : "bg-[#0B1120] border-slate-700/50"
     }`}
   >
     {isPinned && (
-      <div className="flex items-center gap-1.5 mb-2.5 text-[#BAE6FD]">
+      <div className="flex items-center gap-1.5 mb-2.5 text-[#38BDF8]">
         <Pin className="w-3.5 h-3.5" strokeWidth={1.5} />
         <span className="text-xs font-medium">Pinned comment</span>
       </div>
@@ -30,11 +30,11 @@ const Comment = memo(({ comment, formatDate, isPinned = false }) => (
         <img
           src={comment.profile_image}
           alt={`${comment.user_name} avatar`}
-          className="w-9 h-9 rounded-full object-cover border border-[#475569]/60 shrink-0"
+          className="w-9 h-9 rounded-full object-cover border border-slate-700/60 shrink-0"
           loading="lazy"
         />
       ) : (
-        <div className="w-9 h-9 rounded-full bg-[#1E293B] border border-[#475569]/50 flex items-center justify-center text-[#94A3B8] shrink-0">
+        <div className="w-9 h-9 rounded-full bg-[#111827] border border-slate-700/60 flex items-center justify-center text-[#94A3B8] shrink-0">
           <UserCircle2 className="w-5 h-5" strokeWidth={1.5} />
         </div>
       )}
@@ -45,12 +45,12 @@ const Comment = memo(({ comment, formatDate, isPinned = false }) => (
               {comment.user_name}
             </h4>
             {isPinned && (
-              <span className="px-2 py-0.5 rounded bg-[#0D9488]/20 border border-[#0D9488]/40 font-mono text-[11px] text-[#BAE6FD]">
+              <span className="px-2 py-0.5 rounded bg-[#F97316]/10 border border-[#F97316]/30 font-mono text-[11px] text-[#FB923C]">
                 Author
               </span>
             )}
           </div>
-          <span className="font-mono text-xs text-[#64748B] whitespace-nowrap">
+          <span className="font-mono text-xs text-[#94A3B8] whitespace-nowrap">
             {formatDate(comment.created_at)}
           </span>
         </div>
@@ -146,7 +146,7 @@ const CommentForm = memo(({ onSubmit, isSubmitting }) => {
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-1.5">
         <label htmlFor="comment-name" className="block text-sm font-medium text-[#CBD5E1]">
-          Name <span className="text-[#0D9488]">*</span>
+          Name <span className="text-[#FB923C]">*</span>
         </label>
         <input
           id="comment-name"
@@ -155,14 +155,14 @@ const CommentForm = memo(({ onSubmit, isSubmitting }) => {
           onChange={(e) => setUserName(e.target.value)}
           maxLength={40}
           placeholder="Your name"
-          className="w-full h-10 px-3.5 rounded-lg bg-[#0F172A] border border-[#475569]/60 text-sm text-[#F8FAFC] placeholder-[#64748B] focus:border-[#0284C7] focus:outline-none transition-colors duration-150"
+          className="w-full h-10 px-3.5 rounded-lg bg-[#0B1120] border border-slate-700/60 text-sm text-[#F8FAFC] placeholder-[#64748B] focus:border-[#38BDF8] focus:outline-none transition-colors duration-150"
           required
         />
       </div>
 
       <div className="space-y-1.5">
         <label htmlFor="comment-body" className="block text-sm font-medium text-[#CBD5E1]">
-          Comment <span className="text-[#0D9488]">*</span>
+          Comment <span className="text-[#FB923C]">*</span>
         </label>
         <textarea
           id="comment-body"
@@ -171,22 +171,22 @@ const CommentForm = memo(({ onSubmit, isSubmitting }) => {
           maxLength={300}
           onChange={handleTextareaChange}
           placeholder="Leave a note or feedback"
-          className="w-full px-3.5 py-2.5 rounded-lg bg-[#0F172A] border border-[#475569]/60 text-sm text-[#F8FAFC] placeholder-[#64748B] focus:border-[#0284C7] focus:outline-none transition-colors duration-150 resize-none min-h-[96px]"
+          className="w-full px-3.5 py-2.5 rounded-lg bg-[#0B1120] border border-slate-700/60 text-sm text-[#F8FAFC] placeholder-[#64748B] focus:border-[#38BDF8] focus:outline-none transition-colors duration-150 resize-none min-h-[96px]"
           required
         />
       </div>
 
       <div className="space-y-1.5">
         <span className="block text-sm font-medium text-[#CBD5E1]">
-          Avatar <span className="text-[#64748B] font-normal">(optional)</span>
+          Avatar <span className="text-[#94A3B8] font-normal">(optional)</span>
         </span>
-        <div className="flex items-center gap-3 p-3 rounded-lg bg-[#0F172A] border border-[#475569]/50">
+        <div className="flex items-center gap-3 p-3 rounded-lg bg-[#0B1120] border border-slate-700/60">
           {imagePreview ? (
             <div className="flex items-center gap-3">
               <img
                 src={imagePreview}
                 alt="Avatar preview"
-                className="w-11 h-11 rounded-full object-cover border border-[#475569]"
+                className="w-11 h-11 rounded-full object-cover border border-slate-700/60"
               />
               <button
                 type="button"
@@ -213,12 +213,12 @@ const CommentForm = memo(({ onSubmit, isSubmitting }) => {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#1E293B] hover:bg-[#334155] border border-[#475569] text-xs font-medium text-[#F8FAFC] transition-colors duration-150"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#111827] hover:bg-[#1E293B] border border-slate-700/60 text-xs font-medium text-[#F8FAFC] transition-colors duration-150"
               >
-                <ImagePlus className="w-4 h-4 text-[#BAE6FD]" strokeWidth={1.5} />
+                <ImagePlus className="w-4 h-4 text-[#38BDF8]" strokeWidth={1.5} />
                 <span>Choose photo</span>
               </button>
-              <span className="font-mono text-xs text-[#64748B]">Max 2 MB</span>
+              <span className="font-mono text-xs text-[#94A3B8]">Max 2 MB</span>
             </div>
           )}
         </div>
@@ -244,7 +244,7 @@ const CommentForm = memo(({ onSubmit, isSubmitting }) => {
       <button
         type="submit"
         disabled={isSubmitting || cooldown > 0}
-        className="w-full h-11 rounded-lg bg-[#0D9488] hover:bg-[#0F766E] text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full h-11 rounded-lg bg-[#1E293B] hover:bg-slate-700/80 border border-slate-700/60 hover:border-[#38BDF8]/50 text-[#F8FAFC] text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {isSubmitting ? (
           <>
@@ -257,7 +257,7 @@ const CommentForm = memo(({ onSubmit, isSubmitting }) => {
           </span>
         ) : (
           <>
-            <Send className="w-4 h-4" strokeWidth={1.5} />
+            <Send className="w-4 h-4 text-[#38BDF8]" strokeWidth={1.5} />
             <span>Post comment</span>
           </>
         )}
@@ -402,10 +402,10 @@ const Komentar = () => {
   const totalComments = comments.length + (pinnedComment ? 1 : 0);
 
   return (
-    <div className="rounded-2xl bg-[#1E293B] border border-[#475569]/50 overflow-hidden">
-      <div className="px-6 py-5 border-b border-[#475569]/40 flex items-center justify-between">
+    <div className="rounded-2xl bg-[#111827] border border-slate-700/50 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] overflow-hidden">
+      <div className="px-6 py-5 border-b border-slate-700/50 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <MessageCircle className="w-4 h-4 text-[#BAE6FD]" strokeWidth={1.5} />
+          <MessageCircle className="w-4 h-4 text-[#38BDF8]" strokeWidth={1.5} />
           <h3 className="text-base font-medium text-[#F8FAFC]">Guestbook</h3>
         </div>
         <span className="font-mono tabular-nums text-xs text-[#94A3B8]">
@@ -423,7 +423,7 @@ const Komentar = () => {
 
         <CommentForm onSubmit={handleCommentSubmit} isSubmitting={isSubmitting} />
 
-        <div className="space-y-3 max-h-[340px] overflow-y-auto pr-1 pt-2 border-t border-[#475569]/30">
+        <div className="space-y-3 max-h-[340px] overflow-y-auto pr-1 pt-2 border-t border-slate-700/40">
           {pinnedComment && (
             <Comment comment={pinnedComment} formatDate={formatDate} isPinned />
           )}
@@ -431,7 +431,7 @@ const Komentar = () => {
           {comments.length === 0 && !pinnedComment ? (
             <div className="text-center py-8">
               <UserCircle2
-                className="w-8 h-8 text-[#64748B] mx-auto mb-2"
+                className="w-8 h-8 text-[#94A3B8] mx-auto mb-2"
                 strokeWidth={1.5}
               />
               <p className="text-sm text-[#94A3B8]">
